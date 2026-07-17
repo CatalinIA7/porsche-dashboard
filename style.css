@@ -1,0 +1,157 @@
+:root {
+  font-family: Arial, Helvetica, sans-serif;
+  color: #f4f4f4;
+  background: #101114;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top, #272a31 0%, #101114 45%);
+}
+
+.dashboard {
+  width: min(1100px, 92%);
+  margin: 0 auto;
+  padding: 64px 0;
+}
+
+.hero {
+  margin-bottom: 40px;
+}
+
+.eyebrow {
+  margin-bottom: 8px;
+  font-size: 0.8rem;
+  font-weight: bold;
+  letter-spacing: 0.15rem;
+  text-transform: uppercase;
+  color: #aeb3bd;
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: clamp(2.5rem, 6vw, 5rem);
+}
+
+.hero p {
+  color: #b8bbc2;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.card,
+.progress-section,
+.savings-form {
+  border: 1px solid #343740;
+  border-radius: 18px;
+  background: rgba(29, 31, 36, 0.9);
+  padding: 24px;
+}
+
+.card h2,
+.progress-section h2,
+.savings-form h2 {
+  margin-top: 0;
+  font-size: 1rem;
+}
+
+.value {
+  margin: 20px 0 8px;
+  font-size: 2rem;
+  font-weight: bold;
+}
+
+.description,
+.message {
+  color: #aeb3bd;
+}
+
+.progress-section,
+.savings-form {
+  margin-top: 20px;
+}
+
+.progress-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.progress-track {
+  width: 100%;
+  height: 16px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #343740;
+}
+
+.progress-bar {
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #d8d8d8, #ffffff);
+  transition: width 0.4s ease;
+}
+
+.savings-form label {
+  display: block;
+  margin-bottom: 10px;
+  color: #b8bbc2;
+}
+
+.input-group {
+  display: flex;
+  gap: 12px;
+}
+
+input,
+button {
+  min-height: 46px;
+  border-radius: 10px;
+  font-size: 1rem;
+}
+
+input {
+  flex: 1;
+  border: 1px solid #444851;
+  background: #111216;
+  color: #ffffff;
+  padding: 0 14px;
+}
+
+button {
+  border: none;
+  background: #f4f4f4;
+  color: #111216;
+  font-weight: bold;
+  padding: 0 22px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #d8d8d8;
+}
+
+@media (max-width: 750px) {
+  .dashboard {
+    padding: 36px 0;
+  }
+
+  .cards {
+    grid-template-columns: 1fr;
+  }
+
+  .input-group {
+    flex-direction: column;
+  }
+}
