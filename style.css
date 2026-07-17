@@ -11,8 +11,12 @@
 body {
   margin: 0;
   min-height: 100vh;
-  background:
-    radial-gradient(circle at top, #272a31 0%, #101114 45%);
+  background: radial-gradient(circle at top, #272a31 0%, #101114 45%);
+}
+
+button,
+input {
+  font: inherit;
 }
 
 .dashboard {
@@ -26,12 +30,12 @@ body {
 }
 
 .eyebrow {
-  margin-bottom: 8px;
+  margin: 0 0 8px;
+  color: #aeb3bd;
   font-size: 0.8rem;
-  font-weight: bold;
+  font-weight: 700;
   letter-spacing: 0.15rem;
   text-transform: uppercase;
-  color: #aeb3bd;
 }
 
 .hero h1 {
@@ -39,7 +43,7 @@ body {
   font-size: clamp(2.5rem, 6vw, 5rem);
 }
 
-.hero p {
+.hero > p:last-child {
   color: #b8bbc2;
 }
 
@@ -50,21 +54,19 @@ body {
 }
 
 .card,
-.progress-section,
-.savings-form 
-.forecast-section
-.income-section {
+.panel {
+  padding: 24px;
   border: 1px solid #343740;
   border-radius: 18px;
-  background: rgba(29, 31, 36, 0.9);
-  padding: 24px;
+  background: rgba(29, 31, 36, 0.92);
+}
+
+.panel {
+  margin-top: 20px;
 }
 
 .card h2,
-.progress-section h2,
-.savings-form h2,
-.forecast-section h2,
-.income-section h2 {
+.panel h2 {
   margin-top: 0;
   font-size: 1rem;
 }
@@ -72,7 +74,7 @@ body {
 .value {
   margin: 20px 0 8px;
   font-size: 2rem;
-  font-weight: bold;
+  font-weight: 700;
 }
 
 .description,
@@ -80,16 +82,16 @@ body {
   color: #aeb3bd;
 }
 
-.progress-section,
-.savings-form 
-.forecast-section {
-  margin-top: 20px;
+.message {
+  min-height: 1.4em;
+  margin-bottom: 0;
 }
 
-.progress-heading {
+.section-heading {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
+  gap: 16px;
 }
 
 .progress-track {
@@ -108,7 +110,7 @@ body {
   transition: width 0.4s ease;
 }
 
-.savings-form label {
+label {
   display: block;
   margin-bottom: 10px;
   color: #b8bbc2;
@@ -119,27 +121,61 @@ body {
   gap: 12px;
 }
 
+.form-grid,
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.form-grid {
+  margin-bottom: 16px;
+}
+
+.summary-grid {
+  margin-top: 20px;
+}
+
+.summary-grid p {
+  margin: 0;
+  padding: 18px;
+  border: 1px solid #343740;
+  border-radius: 12px;
+  background: #15171b;
+}
+
+.summary-grid strong {
+  display: block;
+  margin-top: 8px;
+  font-size: 1.25rem;
+}
+
 input,
 button {
   min-height: 46px;
   border-radius: 10px;
-  font-size: 1rem;
 }
 
 input {
+  width: 100%;
   flex: 1;
+  padding: 0 14px;
   border: 1px solid #444851;
   background: #111216;
   color: #ffffff;
-  padding: 0 14px;
+}
+
+input:focus {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
 }
 
 button {
-  border: none;
+  border: 0;
+  padding: 0 22px;
   background: #f4f4f4;
   color: #111216;
-  font-weight: bold;
-  padding: 0 22px;
+  font-weight: 700;
   cursor: pointer;
 }
 
@@ -152,87 +188,13 @@ button:hover {
     padding: 36px 0;
   }
 
-  .cards {
+  .cards,
+  .form-grid,
+  .summary-grid {
     grid-template-columns: 1fr;
   }
 
   .input-group {
     flex-direction: column;
   }
-.forecast-section label {
-  display: block;
-  margin-bottom: 10px;
-  color: #b8bbc2;
-}
-
-.forecast-result {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 16px;
-  margin-top: 20px;
-}
-
-.forecast-result p {
-  margin: 0;
-  padding: 18px;
-  border: 1px solid #343740;
-  border-radius: 12px;
-  background: #15171b;
-}
-
-.forecast-result strong {
-  display: block;
-  margin-top: 8px;
-  font-size: 1.25rem;
-}
-
-@media (max-width: 750px) {
-  .forecast-result {
-    grid-template-columns: 1fr;
-  }
-}
-.income-inputs {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 16px;
-  margin-bottom: 16px;
-}
-
-.income-inputs label {
-  display: block;
-  margin-bottom: 10px;
-  color: #b8bbc2;
-}
-
-.income-inputs input {
-  width: 100%;
-}
-
-.income-summary {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 16px;
-  margin-top: 20px;
-}
-
-.income-summary p {
-  margin: 0;
-  padding: 18px;
-  border: 1px solid #343740;
-  border-radius: 12px;
-  background: #15171b;
-}
-
-.income-summary strong {
-  display: block;
-  margin-top: 8px;
-  font-size: 1.25rem;
-}
-
-@media (max-width: 750px) {
-  .income-inputs,
-  .income-summary {
-    grid-template-columns: 1fr;
-  }
-}
 }

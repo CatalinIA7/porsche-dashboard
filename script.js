@@ -1,112 +1,29 @@
 const savingsTarget = 25000;
 
-const savingsInput = document.querySelector("#savings-input");
-const updateButton = document.querySelector("#update-button");
-const currentSavings = document.querySelector("#current-savings");
-const progressPercentage = document.querySelector("#progress-percentage");
-const progressBar = document.querySelector("#progress-bar");
-const message = document.querySelector("#message");
-const monthlyContributionInput =
-  document.querySelector("#monthly-contribution");
+const elements = {
+  savingsInput: document.querySelector("#savings-input"),
+  updateButton: document.querySelector("#update-button"),
+  currentSavings: document.querySelector("#current-savings"),
+  progressPercentage: document.querySelector("#progress-percentage"),
+  progressBar: document.querySelector("#progress-bar"),
+  savingsMessage: document.querySelector("#message"),
 
-const calculateButton =
-  document.querySelector("#calculate-button");
+  monthlyContributionInput: document.querySelector("#monthly-contribution"),
+  calculateButton: document.querySelector("#calculate-button"),
+  monthsRemaining: document.querySelector("#months-remaining"),
+  targetDate: document.querySelector("#target-date"),
+  forecastMessage: document.querySelector("#forecast-message"),
 
-const monthsRemaining =
-  document.querySelector("#months-remaining");
+  monthlyIncomeInput: document.querySelector("#monthly-income-input"),
+  sideIncomeInput: document.querySelector("#side-income-input"),
+  monthlyIncomeDisplay: document.querySelector("#monthly-income-display"),
+  sideIncomeDisplay: document.querySelector("#side-income-display"),
+  totalIncomeDisplay: document.querySelector("#total-income-display"),
+  annualIncomeDisplay: document.querySelector("#annual-income-display"),
+  saveIncomeButton: document.querySelector("#save-income-button"),
+  incomeMessage: document.querySelector("#income-message")
+};
 
-const targetDate =
-  document.querySelector("#target-date");
-
-const forecastMessage =
-  document.querySelector("#forecast-message");
-  const monthlyIncomeInput =
-  document.querySelector("#monthly-income-input");
-
-const sideIncomeInput =
-  document.querySelector("#side-income-input");
-
-const monthlyIncomeDisplay =
-  document.querySelector("#monthly-income-display");
-
-const sideIncomeDisplay =
-  document.querySelector("#side-income-display");
-
-const totalIncomeDisplay =
-  document.querySelector("#total-income-display");
-
-const annualIncomeDisplay =
-  document.querySelector("#annual-income-display");
-
-const saveIncomeButton =
-  document.querySelector("#save-income-button");
-
-const incomeMessage =
-  document.querySelector("#income-message");
-  function renderIncome(monthlyIncome, sideIncome) {
-  const totalMonthlyIncome = monthlyIncome + sideIncome;
-  const annualIncome = totalMonthlyIncome * 12;
-
-  monthlyIncomeDisplay.textContent =
-    formatCurrency(monthlyIncome);
-
-  sideIncomeDisplay.textContent =
-    formatCurrency(sideIncome);
-
-  totalIncomeDisplay.textContent =
-    formatCurrency(totalMonthlyIncome);
-
-  annualIncomeDisplay.textContent =
-    formatCurrency(annualIncome);
-}
-
-function saveIncome() {
-  const monthlyIncome = Number(monthlyIncomeInput.value);
-  const sideIncome = Number(sideIncomeInput.value);
-
-  if (
-    !Number.isFinite(monthlyIncome) ||
-    !Number.isFinite(sideIncome) ||
-    monthlyIncome < 0 ||
-    sideIncome < 0
-  ) {
-    incomeMessage.textContent =
-      "Enter valid income amounts of €0 or more.";
-
-    return;
-  }
-
-  localStorage.setItem(
-    "monthlyIncome",
-    monthlyIncome.toString()
-  );
-
-  localStorage.setItem(
-    "sideIncome",
-    sideIncome.toString()
-  );
-
-  renderIncome(monthlyIncome, sideIncome);
-
-  incomeMessage.textContent =
-    "Income information saved successfully.";
-}
-
-function loadIncome() {
-  const monthlyIncome =
-    Number(localStorage.getItem("monthlyIncome")) || 0;
-
-  const sideIncome =
-    Number(localStorage.getItem("sideIncome")) || 0;
-
-  monthlyIncomeInput.value =
-    monthlyIncome || "";
-
-  sideIncomeInput.value =
-    sideIncome || "";
-
-  renderIncome(monthlyIncome, sideIncome);
-}
 function formatCurrency(amount) {
   return new Intl.NumberFormat("de-DE", {
     style: "currency",
@@ -115,49 +32,39 @@ function formatCurrency(amount) {
   }).format(amount);
 }
 
+function readStoredNumber(key) {
+  const value = Number(localStorage.getItem(key));
+  return Number.isFinite(value) && value >= 0 ? value : 0;
+}
+
 function renderSavings(savings) {
-  const limitedSavings = Math.min(savings, savingsTarget);
-  const percentage = (limitedSavings / savingsTarget) * 100;
+  const safeSavings = Math.max(0, savings);
+  const cappedSavings = Math.min(safeSavings, savingsTarget);
+  const percentage = (cappedSavings / savingsTarget) * 100;
 
-  currentSavings.textContent = formatCurrency(savings);
-  progressPercentage.textContent = `${percentage.toFixed(1)}%`;
-  progressBar.style.width = `${percentage}%`;
+  elements.currentSavings.textContent = formatCurrency(safeSavings);
+  elements.progressPercentage.textContent = `${percentage.toFixed(1)}%`;
+  elements.progressBar.style.width = `${percentage}%`;
 
-  message.textContent =
-    savings >= savingsTarget
+  elements.savingsMessage.textContent =
+    safeSavings >= savingsTarget
       ? "Target reached. Review your finances before buying."
-      : `${formatCurrency(savingsTarget - savings)} remaining.`;
+      : `${formatCurrency(savingsTarget - safeSavings)} remaining.`;
 }
 
 function updateSavings() {
-  const savings = Number(savingsInput.value);
+  const savings = Number(elements.savingsInput.value);
 
   if (!Number.isFinite(savings) || savings < 0) {
-    message.textContent = "Enter a valid positive amount.";
+    elements.savingsMessage.textContent =
+      "Enter a valid savings amount of €0 or more.";
     return;
   }
 
-  localStorage.setItem("porscheSavings", savings.toString());
+  localStorage.setItem("porscheSavings", String(savings));
   renderSavings(savings);
-  savingsInput.value = "";
-}
-
-function loadSavedSavings() {
-  const savedSavings = Number(localStorage.getItem("porscheSavings")) || 0;
-  renderSavings(savedSavings);
-}
-
-updateButton.addEventListener("click", updateSavings);
-
-savingsInput.addEventListener("keydown", (event) => {
-  if (event.key === "Enter") {
-    updateSavings();
-  }
-});
-
-loadSavedSavings();
-function getSavedSavings() {
-  return Number(localStorage.getItem("porscheSavings")) || 0;
+  calculateForecast();
+  elements.savingsInput.value = "";
 }
 
 function formatTargetDate(date) {
@@ -168,109 +75,127 @@ function formatTargetDate(date) {
 }
 
 function calculateForecast() {
-  const currentSavingsAmount = getSavedSavings();
-  const monthlyContribution =
-    Number(monthlyContributionInput.value);
+  const currentSavings = readStoredNumber("porscheSavings");
+  const monthlyContribution = Number(elements.monthlyContributionInput.value);
 
-  if (
-    !Number.isFinite(monthlyContribution) ||
-    monthlyContribution <= 0
-  ) {
-    forecastMessage.textContent =
+  if (!Number.isFinite(monthlyContribution) || monthlyContribution <= 0) {
+    elements.monthsRemaining.textContent = "—";
+    elements.targetDate.textContent = "—";
+    elements.forecastMessage.textContent =
       "Enter a monthly contribution greater than €0.";
-
     return;
   }
 
-  if (currentSavingsAmount >= savingsTarget) {
-    monthsRemaining.textContent = "0 months";
-    targetDate.textContent = "Target already reached";
-    forecastMessage.textContent =
+  localStorage.setItem(
+    "monthlyContribution",
+    String(monthlyContribution)
+  );
+
+  if (currentSavings >= savingsTarget) {
+    elements.monthsRemaining.textContent = "0 months";
+    elements.targetDate.textContent = "Target already reached";
+    elements.forecastMessage.textContent =
       "Your Porsche fund has reached its target.";
-
     return;
   }
 
-  const amountRemaining =
-    savingsTarget - currentSavingsAmount;
-
+  const amountRemaining = savingsTarget - currentSavings;
   const requiredMonths = Math.ceil(
     amountRemaining / monthlyContribution
   );
 
   const estimatedDate = new Date();
-
   estimatedDate.setMonth(
     estimatedDate.getMonth() + requiredMonths
   );
 
-  monthsRemaining.textContent =
+  elements.monthsRemaining.textContent =
     `${requiredMonths} month${requiredMonths === 1 ? "" : "s"}`;
 
-  targetDate.textContent =
+  elements.targetDate.textContent =
     formatTargetDate(estimatedDate);
 
-  forecastMessage.textContent =
-    `You need approximately ${formatCurrency(
-      monthlyContribution
-    )} per month for ${requiredMonths} months.`;
-
-  localStorage.setItem(
-    "monthlyContribution",
-    monthlyContribution.toString()
-  );
+  elements.forecastMessage.textContent =
+    `${formatCurrency(monthlyContribution)} per month for approximately ` +
+    `${requiredMonths} month${requiredMonths === 1 ? "" : "s"}.`;
 }
 
-function loadMonthlyContribution() {
-  const savedContribution =
-    localStorage.getItem("monthlyContribution");
+function renderIncome(monthlyIncome, sideIncome) {
+  const totalMonthlyIncome = monthlyIncome + sideIncome;
+  const annualIncome = totalMonthlyIncome * 12;
 
-  if (savedContribution) {
-    monthlyContributionInput.value =
-      savedContribution;
+  elements.monthlyIncomeDisplay.textContent =
+    formatCurrency(monthlyIncome);
 
+  elements.sideIncomeDisplay.textContent =
+    formatCurrency(sideIncome);
+
+  elements.totalIncomeDisplay.textContent =
+    formatCurrency(totalMonthlyIncome);
+
+  elements.annualIncomeDisplay.textContent =
+    formatCurrency(annualIncome);
+}
+
+function saveIncome() {
+  const monthlyIncome = Number(elements.monthlyIncomeInput.value);
+  const sideIncome = Number(elements.sideIncomeInput.value);
+
+  if (
+    !Number.isFinite(monthlyIncome) ||
+    !Number.isFinite(sideIncome) ||
+    monthlyIncome < 0 ||
+    sideIncome < 0
+  ) {
+    elements.incomeMessage.textContent =
+      "Enter valid income amounts of €0 or more.";
+    return;
+  }
+
+  localStorage.setItem("monthlyIncome", String(monthlyIncome));
+  localStorage.setItem("sideIncome", String(sideIncome));
+
+  renderIncome(monthlyIncome, sideIncome);
+  elements.incomeMessage.textContent =
+    "Income information saved successfully.";
+}
+
+function loadApp() {
+  const savings = readStoredNumber("porscheSavings");
+  const contribution = readStoredNumber("monthlyContribution");
+  const monthlyIncome = readStoredNumber("monthlyIncome");
+  const sideIncome = readStoredNumber("sideIncome");
+
+  renderSavings(savings);
+  renderIncome(monthlyIncome, sideIncome);
+
+  elements.monthlyIncomeInput.value = monthlyIncome || "";
+  elements.sideIncomeInput.value = sideIncome || "";
+
+  if (contribution > 0) {
+    elements.monthlyContributionInput.value = contribution;
     calculateForecast();
   }
-  calculateButton.addEventListener(
-  "click",
-  calculateForecast
-);
-
-monthlyContributionInput.addEventListener(
-  "keydown",
-  (event) => {
-    if (event.key === "Enter") {
-      calculateForecast();
-    }
-  }
-);
-
-loadSavedSavings();
-loadMonthlyContribution();
-saveIncomeButton.addEventListener(
-  "click",
-  saveIncome
-);
-
-monthlyIncomeInput.addEventListener(
-  "keydown",
-  (event) => {
-    if (event.key === "Enter") {
-      saveIncome();
-    }
-  }
-);
-
-sideIncomeInput.addEventListener(
-  "keydown",
-  (event) => {
-    if (event.key === "Enter") {
-      saveIncome();
-    }
-  }
-);
-loadSavedSavings();
-loadMonthlyContribution();
-loadIncome();
-
 }
+
+elements.updateButton.addEventListener("click", updateSavings);
+elements.calculateButton.addEventListener("click", calculateForecast);
+elements.saveIncomeButton.addEventListener("click", saveIncome);
+
+elements.savingsInput.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") updateSavings();
+});
+
+elements.monthlyContributionInput.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") calculateForecast();
+});
+
+elements.monthlyIncomeInput.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") saveIncome();
+});
+
+elements.sideIncomeInput.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") saveIncome();
+});
+
+loadApp();

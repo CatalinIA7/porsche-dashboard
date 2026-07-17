@@ -3,12 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
   <title>Road to Porsche</title>
-
   <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
   <main class="dashboard">
     <header class="hero">
@@ -17,12 +14,12 @@
       <p>Build skills. Increase income. Buy responsibly.</p>
     </header>
 
-    <section class="cards">
-       <article class="card"></article>
+    <section class="cards" aria-label="Financial overview">
+      <article class="card">
         <h2>Monthly Income</h2>
-  <p class="value" id="monthly-income-display">€0</p>
-  <p class="description">Main job and regular income</p>
-</article>
+        <p class="value" id="monthly-income-display">€0</p>
+        <p class="description">Main job and regular income</p>
+      </article>
 
       <article class="card">
         <h2>Porsche Fund</h2>
@@ -31,24 +28,24 @@
       </article>
 
       <article class="card">
-  <h2>Side Income</h2>
-  <p class="value" id="side-income-display">€0</p>
-  <p class="description">First goal: €100</p>
-</article>
+        <h2>Side Income</h2>
+        <p class="value" id="side-income-display">€0</p>
+        <p class="description">First goal: €100</p>
+      </article>
     </section>
 
-    <section class="progress-section">
-      <div class="progress-heading">
+    <section class="panel">
+      <div class="section-heading">
         <h2>Savings Progress</h2>
         <span id="progress-percentage">0%</span>
       </div>
 
-      <div class="progress-track">
+      <div class="progress-track" aria-label="Savings progress">
         <div class="progress-bar" id="progress-bar"></div>
       </div>
     </section>
 
-    <section class="savings-form">
+    <section class="panel">
       <h2>Update Your Savings</h2>
 
       <label for="savings-input">Current Porsche fund</label>
@@ -58,103 +55,89 @@
           id="savings-input"
           type="number"
           min="0"
-          max="25000"
+          step="1"
           placeholder="Enter amount"
         >
-
-        <button id="update-button" type="button">
-          Update
-        </button>
+        <button id="update-button" type="button">Update</button>
       </div>
 
-      <p id="message" class="message"></p>
+      <p id="message" class="message" aria-live="polite"></p>
     </section>
 
-<section class="forecast-section">
-  <h2>Savings Forecast</h2>
+    <section class="panel">
+      <h2>Savings Forecast</h2>
 
-  <label for="monthly-contribution">
-    Planned monthly contribution
-  </label>
+      <label for="monthly-contribution">Planned monthly contribution</label>
 
-  <div class="input-group">
-    <input
-      id="monthly-contribution"
-      type="number"
-      min="1"
-      placeholder="For example: 500"
-    >
+      <div class="input-group">
+        <input
+          id="monthly-contribution"
+          type="number"
+          min="1"
+          step="1"
+          placeholder="For example: 500"
+        >
+        <button id="calculate-button" type="button">Calculate</button>
+      </div>
 
-    <button id="calculate-button" type="button">
-      Calculate
-    </button>
-  </div>
+      <div class="summary-grid">
+        <p>
+          Time remaining
+          <strong id="months-remaining">—</strong>
+        </p>
 
-  <div class="forecast-result">
-    <p>
-      Time remaining:
-      <strong id="months-remaining">—</strong>
-    </p>
+        <p>
+          Estimated target date
+          <strong id="target-date">—</strong>
+        </p>
+      </div>
 
-    <p>
-      Estimated target date:
-      <strong id="target-date">—</strong>
-    </p>
-  </div>
+      <p id="forecast-message" class="message" aria-live="polite"></p>
+    </section>
 
-  <p id="forecast-message" class="message"></p>
-</section>
+    <section class="panel">
+      <h2>Update Monthly Income</h2>
 
-<section class="income-section">
-  <h2>Update Monthly Income</h2>
+      <div class="form-grid">
+        <div>
+          <label for="monthly-income-input">Main monthly income</label>
+          <input
+            id="monthly-income-input"
+            type="number"
+            min="0"
+            step="1"
+            placeholder="For example: 2900"
+          >
+        </div>
 
-  <div class="income-inputs">
-    <div>
-      <label for="monthly-income-input">
-        Main monthly income
-      </label>
+        <div>
+          <label for="side-income-input">Monthly side income</label>
+          <input
+            id="side-income-input"
+            type="number"
+            min="0"
+            step="1"
+            placeholder="For example: 100"
+          >
+        </div>
+      </div>
 
-      <input
-        id="monthly-income-input"
-        type="number"
-        min="0"
-        placeholder="For example: 2900"
-      >
-    </div>
+      <button id="save-income-button" type="button">Save Income</button>
 
-    <div>
-      <label for="side-income-input">
-        Monthly side income
-      </label>
+      <div class="summary-grid">
+        <p>
+          Total monthly income
+          <strong id="total-income-display">€0</strong>
+        </p>
 
-      <input
-        id="side-income-input"
-        type="number"
-        min="0"
-        placeholder="For example: 100"
-      >
-    </div>
-  </div>
+        <p>
+          Estimated annual income
+          <strong id="annual-income-display">€0</strong>
+        </p>
+      </div>
 
-  <button id="save-income-button" type="button">
-    Save Income
-  </button>
-
-  <div class="income-summary">
-    <p>
-      Total monthly income:
-      <strong id="total-income-display">€0</strong>
-    </p>
-
-    <p>
-      Estimated annual income:
-      <strong id="annual-income-display">€0</strong>
-    </p>
-  </div>
-
-  <p id="income-message" class="message"></p>
-</section>
-
+      <p id="income-message" class="message" aria-live="polite"></p>
+    </section>
   </main>
 
   <script src="script.js"></script>
