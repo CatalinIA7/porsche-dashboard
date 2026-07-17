@@ -69,6 +69,42 @@
 
       <p id="message" class="message"></p>
     </section>
+    
+<section class="forecast-section">
+  <h2>Savings Forecast</h2>
+
+  <label for="monthly-contribution">
+    Planned monthly contribution
+  </label>
+
+  <div class="input-group">
+    <input
+      id="monthly-contribution"
+      type="number"
+      min="1"
+      placeholder="For example: 500"
+    >
+
+    <button id="calculate-button" type="button">
+      Calculate
+    </button>
+  </div>
+
+  <div class="forecast-result">
+    <p>
+      Time remaining:
+      <strong id="months-remaining">—</strong>
+    </p>
+
+    <p>
+      Estimated target date:
+      <strong id="target-date">—</strong>
+    </p>
+  </div>
+
+  <p id="forecast-message" class="message"></p>
+</section>
+
   </main>
 
   <script src="script.js"></script>
