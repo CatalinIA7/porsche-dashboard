@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Road to Porsche</title>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <main class="dashboard">
+    <header class="hero">
+      <p class="eyebrow">Personal Finance Dashboard</p>
+      <h1>Road to Porsche</h1>
+      <p>Build skills. Increase income. Buy responsibly.</p>
+    </header>
+
+    <section class="cards">
+      <article class="card">
+        <h2>Monthly Income</h2>
+        <p class="value">€2,900</p>
+        <p class="description">Current average income</p>
+      </article>
+
+      <article class="card">
+        <h2>Porsche Fund</h2>
+        <p class="value" id="current-savings">€0</p>
+        <p class="description">Target: €25,000</p>
+      </article>
+
+      <article class="card">
+        <h2>Side Income</h2>
+        <p class="value">€0</p>
+        <p class="description">First goal: €100</p>
+      </article>
+    </section>
+
+    <section class="progress-section">
+      <div class="progress-heading">
+        <h2>Savings Progress</h2>
+        <span id="progress-percentage">0%</span>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-bar" id="progress-bar"></div>
+      </div>
+    </section>
+
+    <section class="savings-form">
+      <h2>Update Your Savings</h2>
+
+      <label for="savings-input">Current Porsche fund</label>
+
+      <div class="input-group">
+        <input
+          id="savings-input"
+          type="number"
+          min="0"
+          max="25000"
+          placeholder="Enter amount"
+        >
+
+        <button id="update-button" type="button">
+          Update
+        </button>
+      </div>
+
+      <p id="message" class="message"></p>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
