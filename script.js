@@ -15,14 +15,7 @@ function formatCurrency(amount) {
   }).format(amount);
 }
 
-function updateSavings() {
-  const savings = Number(savingsInput.value);
-
-  if (!Number.isFinite(savings) || savings < 0) {
-    message.textContent = "Enter a valid positive amount.";
-    return;
-  }
-
+function renderSavings(savings) {
   const limitedSavings = Math.min(savings, savingsTarget);
   const percentage = (limitedSavings / savingsTarget) * 100;
 
@@ -32,8 +25,34 @@ function updateSavings() {
 
   message.textContent =
     savings >= savingsTarget
-      ? "Target reached. Now check whether buying is financially responsible."
+      ? "Target reached. Review your finances before buying."
       : `${formatCurrency(savingsTarget - savings)} remaining.`;
 }
 
+function updateSavings() {
+  const savings = Number(savingsInput.value);
+
+  if (!Number.isFinite(savings) || savings < 0) {
+    message.textContent = "Enter a valid positive amount.";
+    return;
+  }
+
+  localStorage.setItem("porscheSavings", savings.toString());
+  renderSavings(savings);
+  savingsInput.value = "";
+}
+
+function loadSavedSavings() {
+  const savedSavings = Number(localStorage.getItem("porscheSavings")) || 0;
+  renderSavings(savedSavings);
+}
+
 updateButton.addEventListener("click", updateSavings);
+
+savingsInput.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") {
+    updateSavings();
+  }
+});
+
+loadSavedSavings();
