@@ -1,11 +1,13 @@
 const savingsTarget = 25000;
 const historyStorageKey = "porscheSavingsHistory";
+const themeStorageKey = "porscheTheme";
 
 const elements = {
   savingsInput: document.querySelector("#savings-input"),
   updateButton: document.querySelector("#update-button"),
   currentSavings: document.querySelector("#current-savings"),
   progressPercentage: document.querySelector("#progress-percentage"),
+  themeToggle: document.querySelector("#theme-toggle"),
   progressTrack: document.querySelector("#progress-track"),
   progressBar: document.querySelector("#progress-bar"),
   savingsMessage: document.querySelector("#message"),
@@ -13,6 +15,7 @@ const elements = {
   historyChart: document.querySelector("#history-chart"),
   historyList: document.querySelector("#history-list"),
   historyMessage: document.querySelector("#history-message"),
+  exportHistoryButton: document.querySelector("#export-history-button"),
   clearHistoryButton: document.querySelector("#clear-history-button"),
 
   monthlyContributionInput: document.querySelector("#monthly-contribution"),
@@ -94,6 +97,27 @@ function readSavingsHistory() {
 
 function writeSavingsHistory(history) {
   localStorage.setItem(historyStorageKey, JSON.stringify(history));
+}
+
+function getStoredTheme() {
+  return localStorage.getItem(themeStorageKey) || "dark";
+}
+
+function applyTheme(theme) {
+  document.body.dataset.theme = theme;
+  localStorage.setItem(themeStorageKey, theme);
+
+  if (elements.themeToggle) {
+    const isLight = theme === "light";
+    elements.themeToggle.setAttribute("aria-pressed", String(isLight));
+    elements.themeToggle.querySelector(".theme-toggle__icon").textContent = isLight ? "🌙" : "☀️";
+    elements.themeToggle.querySelector(".theme-toggle__label").textContent = isLight ? "Dark mode" : "Light mode";
+  }
+}
+
+function toggleTheme() {
+  const nextTheme = document.body.dataset.theme === "light" ? "dark" : "light";
+  applyTheme(nextTheme);
 }
 
 function renderSavings(savings) {
@@ -247,6 +271,7 @@ function renderHistoryChart(history) {
       r: 6,
       class: "chart-point",
       tabindex: 0,
+      style: `--point-index: ${index}`,
       "aria-label": `${formatCurrency(point.entry.amount)} on ${formatHistoryDate(point.entry.date)}`
     });
 
@@ -354,6 +379,33 @@ function deleteHistoryEntry(entryId) {
 
   writeSavingsHistory(history);
   renderHistory(history);
+}
+
+function exportHistory() {
+  const history = readSavingsHistory();
+
+  if (!history.length) {
+    elements.historyMessage.textContent = "There are no entries to export.";
+    return;
+  }
+
+  const rows = history.map((entry) => {
+    const date = new Date(entry.date).toISOString();
+    return [date, entry.amount].join(",");
+  });
+
+  const csvContent = ["date,amount", ...rows].join("\n");
+  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "porsche-savings-history.csv";
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+
+  elements.historyMessage.textContent = "Savings history exported as CSV.";
 }
 
 function clearHistory() {
@@ -494,7 +546,9 @@ function loadApp() {
   const contribution = readStoredNumber("monthlyContribution");
   const monthlyIncome = readStoredNumber("monthlyIncome");
   const sideIncome = readStoredNumber("sideIncome");
+  const storedTheme = getStoredTheme();
 
+  applyTheme(storedTheme);
   renderSavings(savings);
   renderIncome(monthlyIncome, sideIncome);
   renderHistory();
@@ -511,7 +565,12 @@ function loadApp() {
 elements.updateButton.addEventListener("click", updateSavings);
 elements.calculateButton.addEventListener("click", calculateForecast);
 elements.saveIncomeButton.addEventListener("click", saveIncome);
+elements.exportHistoryButton.addEventListener("click", exportHistory);
 elements.clearHistoryButton.addEventListener("click", clearHistory);
+
+if (elements.themeToggle) {
+  elements.themeToggle.addEventListener("click", toggleTheme);
+}
 
 elements.historyList.addEventListener("click", (event) => {
   const deleteButton = event.target.closest(

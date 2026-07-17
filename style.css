@@ -1,17 +1,66 @@
 :root {
   font-family: Arial, Helvetica, sans-serif;
-  color: #f4f4f4;
-  background: #101114;
+  color: var(--text-color);
+  background: var(--page-background);
+  --page-background: #101114;
+  --page-background-alt: radial-gradient(circle at top, #272a31 0%, #101114 45%);
+  --text-color: #f4f4f4;
+  --text-muted: #aeb3bd;
+  --surface: rgba(29, 31, 36, 0.92);
+  --surface-strong: #15171b;
+  --surface-muted: #111216;
+  --border-color: #343740;
+  --input-background: #111216;
+  --input-border: #444851;
+  --input-text: #ffffff;
+  --button-background: #f4f4f4;
+  --button-text: #111216;
+  --button-hover: #d8d8d8;
+  --secondary-background: #2a2d36;
+  --secondary-text: #f4f4f4;
+  --secondary-hover: #3b404b;
+  --grid-color: #343740;
+  --axis-label-color: #8f94a3;
+  --chart-line: #f4f4f4;
+  --chart-area: rgba(244, 244, 244, 0.08);
+  --chart-point-stroke: #15171b;
+}
+
+body[data-theme="light"] {
+  --page-background: #f5f7fb;
+  --page-background-alt: radial-gradient(circle at top, #ffffff 0%, #eef2f7 45%);
+  --text-color: #111216;
+  --text-muted: #4b5563;
+  --surface: rgba(255, 255, 255, 0.95);
+  --surface-strong: #ffffff;
+  --surface-muted: #f8fafc;
+  --border-color: #d8e0ea;
+  --input-background: #ffffff;
+  --input-border: #c7d2e0;
+  --input-text: #111216;
+  --button-background: #111216;
+  --button-text: #f4f4f4;
+  --button-hover: #2c3542;
+  --secondary-background: #e5e7eb;
+  --secondary-text: #111216;
+  --secondary-hover: #d1d5db;
+  --grid-color: #d7dee8;
+  --axis-label-color: #64748b;
+  --chart-line: #111216;
+  --chart-area: rgba(17, 18, 22, 0.08);
+  --chart-point-stroke: #ffffff;
 }
 
 * {
   box-sizing: border-box;
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
 body {
   margin: 0;
   min-height: 100vh;
-  background: radial-gradient(circle at top, #272a31 0%, #101114 45%);
+  color: var(--text-color);
+  background: var(--page-background-alt);
 }
 
 button,
@@ -29,9 +78,39 @@ input {
   margin-bottom: 40px;
 }
 
+.hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-color);
+  transition: transform 0.2s ease, background-color 0.25s ease;
+}
+
+.theme-toggle:hover {
+  transform: translateY(-1px);
+  background: var(--surface-strong);
+}
+
+.theme-toggle__icon {
+  font-size: 1rem;
+}
+
 .eyebrow {
   margin: 0 0 8px;
-  color: #aeb3bd;
+  color: var(--text-muted);
   font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.15rem;
@@ -45,7 +124,7 @@ input {
 
 .hero > p:last-child,
 .section-description {
-  color: #b8bbc2;
+  color: var(--text-muted);
 }
 
 .section-description {
@@ -62,9 +141,9 @@ input {
 .card,
 .panel {
   padding: 24px;
-  border: 1px solid #343740;
+  border: 1px solid var(--border-color);
   border-radius: 18px;
-  background: rgba(29, 31, 36, 0.92);
+  background: var(--surface);
 }
 
 .panel {
@@ -85,7 +164,7 @@ input {
 
 .description,
 .message {
-  color: #aeb3bd;
+  color: var(--text-muted);
 }
 
 .message {
@@ -105,7 +184,7 @@ input {
   height: 16px;
   overflow: hidden;
   border-radius: 999px;
-  background: #343740;
+  background: var(--grid-color);
 }
 
 .progress-bar {
@@ -113,13 +192,13 @@ input {
   height: 100%;
   border-radius: inherit;
   background: linear-gradient(90deg, #d8d8d8, #ffffff);
-  transition: width 0.4s ease;
+  transition: width 0.4s ease, transform 0.25s ease;
 }
 
 label {
   display: block;
   margin-bottom: 10px;
-  color: #b8bbc2;
+  color: var(--text-muted);
 }
 
 .input-group {
@@ -145,9 +224,9 @@ label {
 .summary-grid p {
   margin: 0;
   padding: 18px;
-  border: 1px solid #343740;
+  border: 1px solid var(--border-color);
   border-radius: 12px;
-  background: #15171b;
+  background: var(--surface-strong);
 }
 
 .summary-grid strong {
@@ -166,47 +245,55 @@ input {
   width: 100%;
   flex: 1;
   padding: 0 14px;
-  border: 1px solid #444851;
-  background: #111216;
-  color: #ffffff;
+  border: 1px solid var(--input-border);
+  background: var(--input-background);
+  color: var(--input-text);
 }
 
 input:focus,
 button:focus-visible {
-  outline: 2px solid #ffffff;
+  outline: 2px solid var(--text-color);
   outline-offset: 2px;
 }
 
 button {
   border: 0;
   padding: 0 22px;
-  background: #f4f4f4;
-  color: #111216;
+  background: var(--button-background);
+  color: var(--button-text);
   font-weight: 700;
   cursor: pointer;
 }
 
 button:hover {
-  background: #d8d8d8;
+  background: var(--button-hover);
 }
 
 .secondary-button {
   padding: 0 14px;
-  background: #2a2d36;
-  color: #f4f4f4;
+  background: var(--secondary-background);
+  color: var(--secondary-text);
 }
 
 .secondary-button:hover {
-  background: #3b404b;
+  background: var(--secondary-hover);
+}
+
+.history-actions-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
 .chart-wrapper {
   width: 100%;
   margin-top: 22px;
   overflow-x: auto;
-  border: 1px solid #343740;
+  border: 1px solid var(--border-color);
   border-radius: 14px;
-  background: #15171b;
+  background: var(--surface-strong);
+  animation: fade-in-up 0.35s ease both;
 }
 
 .history-chart {
@@ -217,46 +304,53 @@ button:hover {
 }
 
 .chart-grid {
-  stroke: #343740;
+  stroke: var(--grid-color);
   stroke-width: 1;
 }
 
 .chart-axis-label {
-  fill: #8f94a3;
+  fill: var(--axis-label-color);
   font-size: 12px;
 }
 
 .chart-target {
-  stroke: #8f94a3;
+  stroke: var(--axis-label-color);
   stroke-width: 1.5;
   stroke-dasharray: 7 6;
 }
 
 .chart-target-label {
-  fill: #aeb3bd;
+  fill: var(--text-muted);
   font-size: 12px;
 }
 
 .chart-line {
   fill: none;
-  stroke: #f4f4f4;
+  stroke: var(--chart-line);
   stroke-width: 4;
   stroke-linecap: round;
   stroke-linejoin: round;
+  stroke-dasharray: 1000;
+  stroke-dashoffset: 1000;
+  animation: draw-line 0.8s ease forwards;
 }
 
 .chart-area {
-  fill: rgba(244, 244, 244, 0.08);
+  fill: var(--chart-area);
 }
 
 .chart-point {
-  fill: #f4f4f4;
-  stroke: #15171b;
+  fill: var(--chart-line);
+  stroke: var(--chart-point-stroke);
   stroke-width: 3;
+  opacity: 0;
+  transform-origin: center;
+  animation: pop-in 0.25s ease forwards;
+  animation-delay: calc(var(--point-index, 0) * 0.08s);
 }
 
 .chart-date-label {
-  fill: #aeb3bd;
+  fill: var(--text-muted);
   font-size: 11px;
   text-anchor: middle;
 }
@@ -267,6 +361,7 @@ button:hover {
   padding: 0;
   margin: 18px 0 0;
   list-style: none;
+  animation: fade-in-up 0.35s ease both;
 }
 
 .history-entry {
@@ -275,15 +370,21 @@ button:hover {
   justify-content: space-between;
   gap: 16px;
   padding: 14px 16px;
-  border: 1px solid #343740;
+  border: 1px solid var(--border-color);
   border-radius: 12px;
-  background: #15171b;
+  background: var(--surface-strong);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.history-entry:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
 }
 
 .history-date,
 .history-change {
   margin: 0;
-  color: #aeb3bd;
+  color: var(--text-muted);
   font-size: 0.9rem;
 }
 
@@ -302,21 +403,52 @@ button:hover {
   min-height: 38px;
   padding: 0 14px;
   border-radius: 999px;
-  background: #3b404b;
-  color: #f4f4f4;
+  background: var(--secondary-background);
+  color: var(--secondary-text);
 }
 
 .history-delete:hover {
-  background: #4d5562;
+  background: var(--secondary-hover);
 }
 
 .history-empty {
   margin: 18px 0 0;
   padding: 18px;
-  border: 1px dashed #343740;
+  border: 1px dashed var(--border-color);
   border-radius: 12px;
   text-align: center;
-  color: #aeb3bd;
+  color: var(--text-muted);
+  animation: fade-in-up 0.3s ease both;
+}
+
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes draw-line {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 @media (max-width: 750px) {

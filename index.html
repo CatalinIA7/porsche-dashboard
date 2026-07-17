@@ -9,7 +9,13 @@
 <body>
   <main class="dashboard">
     <header class="hero">
-      <p class="eyebrow">Personal Finance Dashboard</p>
+      <div class="hero-top">
+        <p class="eyebrow">Personal Finance Dashboard</p>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">
+          <span class="theme-toggle__icon" aria-hidden="true">☀️</span>
+          <span class="theme-toggle__label">Light mode</span>
+        </button>
+      </div>
       <h1>Road to Porsche</h1>
       <p>Build skills. Increase income. Buy responsibly.</p>
     </header>
@@ -77,9 +83,14 @@
           <h2>Savings History</h2>
           <p class="section-description">Every savings update is stored in this browser.</p>
         </div>
-        <button id="clear-history-button" class="secondary-button" type="button">
-          Delete all entries
-        </button>
+        <div class="history-actions-group">
+          <button id="export-history-button" class="secondary-button" type="button">
+            Export CSV
+          </button>
+          <button id="clear-history-button" class="secondary-button" type="button">
+            Delete all entries
+          </button>
+        </div>
       </div>
 
       <div class="chart-wrapper">
