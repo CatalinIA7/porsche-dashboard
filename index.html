@@ -3,153 +3,236 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Road to Porsche</title>
+  <meta name="description" content="A premium personal finance dashboard for tracking progress toward a Porsche savings goal.">
+  <title>Road to Porsche — Version 3</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main class="dashboard">
-    <header class="hero">
-      <p class="eyebrow">Personal Finance Dashboard</p>
-      <h1>Road to Porsche</h1>
-      <p>Build skills. Increase income. Buy responsibly.</p>
-    </header>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Primary navigation">
+      <a class="brand" href="#overview" aria-label="Road to Porsche home">
+        <span class="brand-mark">R</span>
+        <span>
+          <strong>Road to Porsche</strong>
+          <small>Version 3</small>
+        </span>
+      </a>
 
-    <section class="cards" aria-label="Financial overview">
-      <article class="card">
-        <h2>Monthly Income</h2>
-        <p class="value" id="monthly-income-display">€0</p>
-        <p class="description">Main job and regular income</p>
-      </article>
+      <nav class="nav-list">
+        <a class="nav-link active" href="#overview"><span>◫</span> Overview</a>
+        <a class="nav-link" href="#analytics"><span>⌁</span> Analytics</a>
+        <a class="nav-link" href="#history"><span>≡</span> History</a>
+        <a class="nav-link" href="#settings"><span>⚙</span> Settings</a>
+      </nav>
 
-      <article class="card">
-        <h2>Porsche Fund</h2>
-        <p class="value" id="current-savings">€0</p>
-        <p class="description">Target: €25,000</p>
-      </article>
-
-      <article class="card">
-        <h2>Side Income</h2>
-        <p class="value" id="side-income-display">€0</p>
-        <p class="description">First goal: €100</p>
-      </article>
-    </section>
-
-    <section class="panel">
-      <div class="section-heading">
-        <h2>Savings Progress</h2>
-        <span id="progress-percentage">0%</span>
+      <div class="sidebar-goal">
+        <p class="label">Current goal</p>
+        <strong id="sidebar-goal-value">€25,000</strong>
+        <div class="mini-track"><span id="sidebar-progress"></span></div>
+        <small id="sidebar-progress-copy">0% funded</small>
       </div>
 
-      <div class="progress-track" aria-label="Savings progress">
-        <div class="progress-bar" id="progress-bar"></div>
-      </div>
-    </section>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme">
+        <span id="theme-icon">☾</span>
+        <span id="theme-label">Dark mode</span>
+      </button>
+    </aside>
 
-    <section class="panel">
-      <h2>Update Your Savings</h2>
-
-      <label for="savings-input">Current Porsche fund</label>
-
-      <div class="input-group">
-        <input
-          id="savings-input"
-          type="number"
-          min="0"
-          step="1"
-          placeholder="Enter amount"
-        >
-        <button id="update-button" type="button">Update</button>
-      </div>
-
-      <p id="message" class="message" aria-live="polite"></p>
-    </section>
-
-    <section class="panel history-panel">
-      <div class="section-heading">
-        <h2>Savings History</h2>
-        <button id="clear-history-button" class="secondary-button" type="button">Delete all entries</button>
-      </div>
-
-      <svg id="history-chart" class="history-chart" viewBox="0 0 420 220" role="img" aria-label="Savings history chart"></svg>
-
-      <ul id="history-list" class="history-list" aria-label="Savings history entries"></ul>
-    </section>
-
-    <section class="panel">
-      <h2>Savings Forecast</h2>
-
-      <label for="monthly-contribution">Planned monthly contribution</label>
-
-      <div class="input-group">
-        <input
-          id="monthly-contribution"
-          type="number"
-          min="1"
-          step="1"
-          placeholder="For example: 500"
-        >
-        <button id="calculate-button" type="button">Calculate</button>
-      </div>
-
-      <div class="summary-grid">
-        <p>
-          Time remaining
-          <strong id="months-remaining">—</strong>
-        </p>
-
-        <p>
-          Estimated target date
-          <strong id="target-date">—</strong>
-        </p>
-      </div>
-
-      <p id="forecast-message" class="message" aria-live="polite"></p>
-    </section>
-
-    <section class="panel">
-      <h2>Update Monthly Income</h2>
-
-      <div class="form-grid">
+    <main class="main-content">
+      <header class="topbar" id="overview">
         <div>
-          <label for="monthly-income-input">Main monthly income</label>
-          <input
-            id="monthly-income-input"
-            type="number"
-            min="0"
-            step="1"
-            placeholder="For example: 2900"
-          >
+          <p class="eyebrow">Personal finance cockpit</p>
+          <h1>Your road to the dream car.</h1>
+          <p class="hero-copy">Track every contribution, understand your pace, and make the goal measurable.</p>
         </div>
+        <div class="topbar-actions">
+          <button class="button ghost" id="export-button" type="button">Export CSV</button>
+          <button class="button primary" id="open-entry-dialog" type="button">+ Add update</button>
+        </div>
+      </header>
 
+      <section class="metric-grid" aria-label="Financial overview">
+        <article class="metric-card featured">
+          <div class="metric-heading">
+            <span>Porsche fund</span>
+            <span class="status-pill positive" id="fund-change-pill">No change yet</span>
+          </div>
+          <strong class="metric-value" id="current-savings">€0</strong>
+          <div class="metric-footer">
+            <span id="goal-remaining">€25,000 remaining</span>
+            <span id="progress-percentage">0%</span>
+          </div>
+          <div class="progress-track"><span id="progress-bar"></span></div>
+        </article>
+
+        <article class="metric-card">
+          <div class="metric-heading"><span>Monthly income</span><span class="metric-icon">↗</span></div>
+          <strong class="metric-value" id="monthly-income-display">€0</strong>
+          <p class="metric-subtitle" id="annual-income-display">€0 yearly</p>
+        </article>
+
+        <article class="metric-card">
+          <div class="metric-heading"><span>Monthly contribution</span><span class="metric-icon">＋</span></div>
+          <strong class="metric-value" id="monthly-contribution-display">€0</strong>
+          <p class="metric-subtitle" id="savings-rate-display">0% savings rate</p>
+        </article>
+
+        <article class="metric-card">
+          <div class="metric-heading"><span>Estimated arrival</span><span class="metric-icon">⌁</span></div>
+          <strong class="metric-value date-value" id="target-date">—</strong>
+          <p class="metric-subtitle" id="months-remaining">Add a contribution</p>
+        </article>
+      </section>
+
+      <section class="dashboard-grid" id="analytics">
+        <article class="panel chart-panel">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Performance</p>
+              <h2>Savings trajectory</h2>
+            </div>
+            <div class="range-control" aria-label="Chart date range">
+              <button class="range-button" data-range="30" type="button">30D</button>
+              <button class="range-button" data-range="90" type="button">90D</button>
+              <button class="range-button active" data-range="all" type="button">All</button>
+            </div>
+          </div>
+
+          <div class="chart-legend" aria-label="Chart legend">
+            <span><i class="legend-line solid"></i> Actual savings</span>
+            <span><i class="legend-line dashed"></i> Forecast</span>
+          </div>
+
+          <div class="chart-wrap" id="chart-wrap">
+            <svg id="history-chart" viewBox="0 0 900 400" role="img" aria-label="Interactive savings history and forecast chart"></svg>
+            <div id="chart-tooltip" class="chart-tooltip" hidden></div>
+          </div>
+
+          <div class="chart-empty" id="chart-empty" hidden>
+            <strong>Your journey starts here.</strong>
+            <p>Add your first savings update to build the chart.</p>
+            <button class="button primary" id="empty-add-button" type="button">Add first update</button>
+          </div>
+        </article>
+
+        <aside class="panel insight-panel">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Goal intelligence</p>
+              <h2>Next milestone</h2>
+            </div>
+          </div>
+
+          <div class="milestone-orbit">
+            <svg viewBox="0 0 160 160" aria-hidden="true">
+              <circle class="orbit-track" cx="80" cy="80" r="64"></circle>
+              <circle class="orbit-value" id="milestone-ring" cx="80" cy="80" r="64"></circle>
+            </svg>
+            <div>
+              <strong id="next-milestone-value">€1,000</strong>
+              <span id="next-milestone-percent">0%</span>
+            </div>
+          </div>
+
+          <p class="insight-copy" id="milestone-copy">Your first milestone is €1,000.</p>
+
+          <div class="insight-list">
+            <div>
+              <span>Average increase</span>
+              <strong id="average-increase">€0</strong>
+            </div>
+            <div>
+              <span>Best update</span>
+              <strong id="best-increase">€0</strong>
+            </div>
+            <div>
+              <span>Total updates</span>
+              <strong id="total-updates">0</strong>
+            </div>
+            <div>
+              <span>Goal pace</span>
+              <strong id="goal-pace">Not set</strong>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <section class="lower-grid" id="history">
+        <article class="panel history-panel">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Activity</p>
+              <h2>Recent updates</h2>
+            </div>
+            <button class="text-button danger" id="clear-history-button" type="button">Clear all</button>
+          </div>
+          <div class="history-list" id="history-list"></div>
+          <p class="empty-list" id="history-empty">No savings updates yet.</p>
+        </article>
+
+        <article class="panel control-panel" id="settings">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Plan</p>
+              <h2>Financial settings</h2>
+            </div>
+          </div>
+
+          <form id="settings-form">
+            <label>
+              Porsche goal
+              <span class="input-shell"><span>€</span><input id="goal-input" type="number" min="1" step="100" required></span>
+            </label>
+            <label>
+              Main monthly income
+              <span class="input-shell"><span>€</span><input id="monthly-income-input" type="number" min="0" step="1"></span>
+            </label>
+            <label>
+              Monthly side income
+              <span class="input-shell"><span>€</span><input id="side-income-input" type="number" min="0" step="1"></span>
+            </label>
+            <label>
+              Planned monthly contribution
+              <span class="input-shell"><span>€</span><input id="monthly-contribution" type="number" min="0" step="1"></span>
+            </label>
+            <button class="button primary full-width" type="submit">Save settings</button>
+            <p class="form-message" id="settings-message" aria-live="polite"></p>
+          </form>
+        </article>
+      </section>
+
+      <footer class="footer">
+        <span>Road to Porsche V3</span>
+        <span>Data stays privately in your browser.</span>
+      </footer>
+    </main>
+  </div>
+
+  <dialog id="entry-dialog">
+    <form method="dialog" id="entry-form">
+      <div class="dialog-header">
         <div>
-          <label for="side-income-input">Monthly side income</label>
-          <input
-            id="side-income-input"
-            type="number"
-            min="0"
-            step="1"
-            placeholder="For example: 100"
-          >
+          <p class="eyebrow">Savings update</p>
+          <h2 id="dialog-title">Add progress</h2>
         </div>
+        <button class="icon-button" id="close-entry-dialog" type="button" aria-label="Close dialog">×</button>
       </div>
-
-      <button id="save-income-button" type="button">Save Income</button>
-
-      <div class="summary-grid">
-        <p>
-          Total monthly income
-          <strong id="total-income-display">€0</strong>
-        </p>
-
-        <p>
-          Estimated annual income
-          <strong id="annual-income-display">€0</strong>
-        </p>
+      <input id="editing-entry-id" type="hidden">
+      <label>
+        Current Porsche fund
+        <span class="input-shell"><span>€</span><input id="savings-input" type="number" min="0" step="1" required autofocus></span>
+      </label>
+      <label>
+        Date
+        <input id="entry-date-input" type="date" required>
+      </label>
+      <p class="form-message" id="entry-message" aria-live="polite"></p>
+      <div class="dialog-actions">
+        <button class="button ghost" id="cancel-entry-button" type="button">Cancel</button>
+        <button class="button primary" type="submit">Save update</button>
       </div>
-
-      <p id="income-message" class="message" aria-live="polite"></p>
-    </section>
-  </main>
+    </form>
+  </dialog>
 
   <script src="script.js"></script>
 </body>
