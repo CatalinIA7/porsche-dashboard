@@ -1,4 +1,5 @@
 const savingsTarget = 25000;
+const historyStorageKey = "porscheSavingsHistory";
 
 const elements = {
   savingsInput: document.querySelector("#savings-input"),
@@ -21,7 +22,11 @@ const elements = {
   totalIncomeDisplay: document.querySelector("#total-income-display"),
   annualIncomeDisplay: document.querySelector("#annual-income-display"),
   saveIncomeButton: document.querySelector("#save-income-button"),
-  incomeMessage: document.querySelector("#income-message")
+  incomeMessage: document.querySelector("#income-message"),
+
+  historyChart: document.querySelector("#history-chart"),
+  historyList: document.querySelector("#history-list"),
+  clearHistoryButton: document.querySelector("#clear-history-button")
 };
 
 function formatCurrency(amount) {
@@ -35,6 +40,40 @@ function formatCurrency(amount) {
 function readStoredNumber(key) {
   const value = Number(localStorage.getItem(key));
   return Number.isFinite(value) && value >= 0 ? value : 0;
+}
+
+function readSavingsHistory() {
+  try {
+    const savedHistory = localStorage.getItem(historyStorageKey);
+    if (!savedHistory) {
+      return [];
+    }
+
+    const parsedHistory = JSON.parse(savedHistory);
+    if (!Array.isArray(parsedHistory)) {
+      return [];
+    }
+
+    return parsedHistory
+      .filter(
+        (entry) =>
+          entry &&
+          Number.isFinite(Number(entry.amount)) &&
+          Number(entry.amount) >= 0
+      )
+      .map((entry) => ({
+        ...entry,
+        amount: Number(entry.amount),
+        date: entry.date || new Date().toISOString()
+      }))
+      .sort((first, second) => new Date(first.date) - new Date(second.date));
+  } catch {
+    return [];
+  }
+}
+
+function writeSavingsHistory(history) {
+  localStorage.setItem(historyStorageKey, JSON.stringify(history));
 }
 
 function renderSavings(savings) {
@@ -52,6 +91,116 @@ function renderSavings(savings) {
       : `${formatCurrency(savingsTarget - safeSavings)} remaining.`;
 }
 
+function renderHistoryChart(history) {
+  const namespace = "http://www.w3.org/2000/svg";
+  elements.historyChart.innerHTML = "";
+
+  const width = 420;
+  const height = 220;
+  const padding = 24;
+  const chartWidth = width - padding * 2;
+  const chartHeight = height - padding * 2;
+  const safeMaxValue = Math.max(savingsTarget, ...history.map((entry) => entry.amount), 1);
+
+  const baseline = document.createElementNS(namespace, "line");
+  baseline.setAttribute("x1", padding);
+  baseline.setAttribute("x2", width - padding);
+  baseline.setAttribute("y1", height - padding);
+  baseline.setAttribute("y2", height - padding);
+  baseline.setAttribute("class", "history-grid");
+  elements.historyChart.appendChild(baseline);
+
+  const targetLine = document.createElementNS(namespace, "line");
+  const targetY = padding + (chartHeight * (savingsTarget / safeMaxValue));
+  targetLine.setAttribute("x1", padding);
+  targetLine.setAttribute("x2", width - padding);
+  targetLine.setAttribute("y1", targetY);
+  targetLine.setAttribute("y2", targetY);
+  targetLine.setAttribute("class", "history-target");
+  elements.historyChart.appendChild(targetLine);
+
+  if (!history.length) {
+    return;
+  }
+
+  const points = history.map((entry, index) => {
+    const x = padding + (chartWidth * index) / Math.max(history.length - 1, 1);
+    const y = height - padding - (chartHeight * (entry.amount / safeMaxValue));
+    return { x, y };
+  });
+
+  const line = document.createElementNS(namespace, "polyline");
+  line.setAttribute("points", points.map((point) => `${point.x},${point.y}`).join(" "));
+  line.setAttribute("class", "history-line");
+  elements.historyChart.appendChild(line);
+
+  points.forEach((point, index) => {
+    const entry = history[index];
+    const entryDate = new Intl.DateTimeFormat("en-GB", {
+      dateStyle: "medium"
+    }).format(new Date(entry.date));
+    const circle = document.createElementNS(namespace, "circle");
+    circle.setAttribute("cx", point.x);
+    circle.setAttribute("cy", point.y);
+    circle.setAttribute("r", 5);
+    circle.setAttribute("class", "history-point");
+    circle.setAttribute("title", `${formatCurrency(entry.amount)} — ${entryDate}`);
+    elements.historyChart.appendChild(circle);
+  });
+}
+
+function renderHistory(history = readSavingsHistory()) {
+  if (!history.length) {
+    elements.historyChart.innerHTML = "";
+    elements.historyList.innerHTML = "<li class=\"history-empty\">No entries yet. Add a new savings value to start your history.</li>";
+    return;
+  }
+
+  elements.historyList.innerHTML = history
+    .map((entry) => {
+      const entryDate = new Intl.DateTimeFormat("en-GB", {
+        dateStyle: "medium"
+      }).format(new Date(entry.date));
+
+      return `
+        <li class="history-entry">
+          <div>
+            <p class="history-date">${entryDate}</p>
+            <p class="history-amount">${formatCurrency(entry.amount)}</p>
+            <p class="history-meta">Last updated • ${entryDate}</p>
+          </div>
+          <button class="history-delete" type="button" data-entry-id="${entry.id}">Delete</button>
+        </li>
+      `;
+    })
+    .join("");
+
+  renderHistoryChart(history);
+}
+
+function addHistoryEntry(amount) {
+  const history = readSavingsHistory();
+  history.push({
+    id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+    date: new Date().toISOString(),
+    amount: Number(amount)
+  });
+
+  writeSavingsHistory(history);
+  renderHistory(history);
+}
+
+function deleteHistoryEntry(entryId) {
+  const history = readSavingsHistory().filter((entry) => entry.id !== entryId);
+  writeSavingsHistory(history);
+  renderHistory(history);
+}
+
+function clearHistory() {
+  writeSavingsHistory([]);
+  renderHistory([]);
+}
+
 function updateSavings() {
   const savings = Number(elements.savingsInput.value);
 
@@ -63,6 +212,7 @@ function updateSavings() {
 
   localStorage.setItem("porscheSavings", String(savings));
   renderSavings(savings);
+  addHistoryEntry(savings);
   calculateForecast();
   elements.savingsInput.value = "";
 }
@@ -165,9 +315,20 @@ function loadApp() {
   const contribution = readStoredNumber("monthlyContribution");
   const monthlyIncome = readStoredNumber("monthlyIncome");
   const sideIncome = readStoredNumber("sideIncome");
+  let history = readSavingsHistory();
+
+  if (!history.length && savings > 0) {
+    history = [{
+      id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+      date: new Date().toISOString(),
+      amount: savings
+    }];
+    writeSavingsHistory(history);
+  }
 
   renderSavings(savings);
   renderIncome(monthlyIncome, sideIncome);
+  renderHistory(history);
 
   elements.monthlyIncomeInput.value = monthlyIncome || "";
   elements.sideIncomeInput.value = sideIncome || "";
@@ -181,6 +342,14 @@ function loadApp() {
 elements.updateButton.addEventListener("click", updateSavings);
 elements.calculateButton.addEventListener("click", calculateForecast);
 elements.saveIncomeButton.addEventListener("click", saveIncome);
+elements.clearHistoryButton.addEventListener("click", clearHistory);
+
+elements.historyList.addEventListener("click", (event) => {
+  const deleteButton = event.target.closest("button[data-entry-id]");
+  if (deleteButton) {
+    deleteHistoryEntry(deleteButton.dataset.entryId);
+  }
+});
 
 elements.savingsInput.addEventListener("keydown", (event) => {
   if (event.key === "Enter") updateSavings();
