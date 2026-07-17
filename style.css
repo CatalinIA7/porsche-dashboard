@@ -52,7 +52,8 @@ body {
 .card,
 .progress-section,
 .savings-form 
-.forecast-section{
+.forecast-section
+.income-section {
   border: 1px solid #343740;
   border-radius: 18px;
   background: rgba(29, 31, 36, 0.9);
@@ -62,7 +63,8 @@ body {
 .card h2,
 .progress-section h2,
 .savings-form h2,
-.forecast-section h2 {
+.forecast-section h2,
+.income-section h2 {
   margin-top: 0;
   font-size: 1rem;
 }
@@ -189,5 +191,48 @@ button:hover {
     grid-template-columns: 1fr;
   }
 }
+.income-inputs {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  margin-bottom: 16px;
+}
 
+.income-inputs label {
+  display: block;
+  margin-bottom: 10px;
+  color: #b8bbc2;
+}
+
+.income-inputs input {
+  width: 100%;
+}
+
+.income-summary {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.income-summary p {
+  margin: 0;
+  padding: 18px;
+  border: 1px solid #343740;
+  border-radius: 12px;
+  background: #15171b;
+}
+
+.income-summary strong {
+  display: block;
+  margin-top: 8px;
+  font-size: 1.25rem;
+}
+
+@media (max-width: 750px) {
+  .income-inputs,
+  .income-summary {
+    grid-template-columns: 1fr;
+  }
+}
 }

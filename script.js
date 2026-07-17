@@ -20,6 +20,93 @@ const targetDate =
 
 const forecastMessage =
   document.querySelector("#forecast-message");
+  const monthlyIncomeInput =
+  document.querySelector("#monthly-income-input");
+
+const sideIncomeInput =
+  document.querySelector("#side-income-input");
+
+const monthlyIncomeDisplay =
+  document.querySelector("#monthly-income-display");
+
+const sideIncomeDisplay =
+  document.querySelector("#side-income-display");
+
+const totalIncomeDisplay =
+  document.querySelector("#total-income-display");
+
+const annualIncomeDisplay =
+  document.querySelector("#annual-income-display");
+
+const saveIncomeButton =
+  document.querySelector("#save-income-button");
+
+const incomeMessage =
+  document.querySelector("#income-message");
+  function renderIncome(monthlyIncome, sideIncome) {
+  const totalMonthlyIncome = monthlyIncome + sideIncome;
+  const annualIncome = totalMonthlyIncome * 12;
+
+  monthlyIncomeDisplay.textContent =
+    formatCurrency(monthlyIncome);
+
+  sideIncomeDisplay.textContent =
+    formatCurrency(sideIncome);
+
+  totalIncomeDisplay.textContent =
+    formatCurrency(totalMonthlyIncome);
+
+  annualIncomeDisplay.textContent =
+    formatCurrency(annualIncome);
+}
+
+function saveIncome() {
+  const monthlyIncome = Number(monthlyIncomeInput.value);
+  const sideIncome = Number(sideIncomeInput.value);
+
+  if (
+    !Number.isFinite(monthlyIncome) ||
+    !Number.isFinite(sideIncome) ||
+    monthlyIncome < 0 ||
+    sideIncome < 0
+  ) {
+    incomeMessage.textContent =
+      "Enter valid income amounts of €0 or more.";
+
+    return;
+  }
+
+  localStorage.setItem(
+    "monthlyIncome",
+    monthlyIncome.toString()
+  );
+
+  localStorage.setItem(
+    "sideIncome",
+    sideIncome.toString()
+  );
+
+  renderIncome(monthlyIncome, sideIncome);
+
+  incomeMessage.textContent =
+    "Income information saved successfully.";
+}
+
+function loadIncome() {
+  const monthlyIncome =
+    Number(localStorage.getItem("monthlyIncome")) || 0;
+
+  const sideIncome =
+    Number(localStorage.getItem("sideIncome")) || 0;
+
+  monthlyIncomeInput.value =
+    monthlyIncome || "";
+
+  sideIncomeInput.value =
+    sideIncome || "";
+
+  renderIncome(monthlyIncome, sideIncome);
+}
 function formatCurrency(amount) {
   return new Intl.NumberFormat("de-DE", {
     style: "currency",
@@ -160,4 +247,27 @@ monthlyContributionInput.addEventListener(
 
 loadSavedSavings();
 loadMonthlyContribution();
+saveIncomeButton.addEventListener(
+  "click",
+  saveIncome
+);
+
+monthlyIncomeInput.addEventListener(
+  "keydown",
+  (event) => {
+    if (event.key === "Enter") {
+      saveIncome();
+    }
+  }
+);
+
+sideIncomeInput.addEventListener(
+  "keydown",
+  (event) => {
+    if (event.key === "Enter") {
+      saveIncome();
+    }
+  }
+);
+loadIncome();
 }

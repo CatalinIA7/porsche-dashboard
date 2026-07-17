@@ -18,11 +18,11 @@
     </header>
 
     <section class="cards">
-      <article class="card">
+       <article class="card"></article>
         <h2>Monthly Income</h2>
-        <p class="value">€2,900</p>
-        <p class="description">Current average income</p>
-      </article>
+  <p class="value" id="monthly-income-display">€0</p>
+  <p class="description">Main job and regular income</p>
+</article>
 
       <article class="card">
         <h2>Porsche Fund</h2>
@@ -31,10 +31,10 @@
       </article>
 
       <article class="card">
-        <h2>Side Income</h2>
-        <p class="value">€0</p>
-        <p class="description">First goal: €100</p>
-      </article>
+  <h2>Side Income</h2>
+  <p class="value" id="side-income-display">€0</p>
+  <p class="description">First goal: €100</p>
+</article>
     </section>
 
     <section class="progress-section">
@@ -69,7 +69,7 @@
 
       <p id="message" class="message"></p>
     </section>
-    
+
 <section class="forecast-section">
   <h2>Savings Forecast</h2>
 
@@ -103,6 +103,56 @@
   </div>
 
   <p id="forecast-message" class="message"></p>
+</section>
+
+<section class="income-section">
+  <h2>Update Monthly Income</h2>
+
+  <div class="income-inputs">
+    <div>
+      <label for="monthly-income-input">
+        Main monthly income
+      </label>
+
+      <input
+        id="monthly-income-input"
+        type="number"
+        min="0"
+        placeholder="For example: 2900"
+      >
+    </div>
+
+    <div>
+      <label for="side-income-input">
+        Monthly side income
+      </label>
+
+      <input
+        id="side-income-input"
+        type="number"
+        min="0"
+        placeholder="For example: 100"
+      >
+    </div>
+  </div>
+
+  <button id="save-income-button" type="button">
+    Save Income
+  </button>
+
+  <div class="income-summary">
+    <p>
+      Total monthly income:
+      <strong id="total-income-display">€0</strong>
+    </p>
+
+    <p>
+      Estimated annual income:
+      <strong id="annual-income-display">€0</strong>
+    </p>
+  </div>
+
+  <p id="income-message" class="message"></p>
 </section>
 
   </main>
