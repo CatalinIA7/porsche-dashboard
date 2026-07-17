@@ -1,16 +1,41 @@
-# Road to Porsche Dashboard
+# GoalPilot — Version 4
 
-A small personal finance dashboard built with HTML, CSS, and JavaScript.
+GoalPilot is a dependency-free, multi-goal savings dashboard built from the original Road to Porsche project.
 
 ## Features
 
-- Porsche savings tracker
-- Savings progress bar
-- Monthly savings forecast
-- Main and side income tracker
-- Browser persistence with localStorage
-- Responsive mobile layout
+- Create, edit and delete multiple financial goals
+- Categories, icons and goal accent colors
+- Independent savings histories for every goal
+- Interactive SVG chart with hover and keyboard tooltips
+- Six-month goal forecasts
+- Monthly allocation overview
+- Active and completed goal filters
+- Per-goal and full portfolio CSV export
+- Responsive light and dark themes
+- Browser `localStorage` persistence
+- Automatic migration of existing Road to Porsche history into a Porsche goal
+- Optional demo data
 
-## Run
+## Test locally
 
-Open `index.html` in Firefox or another browser.
+1. Extract the ZIP.
+2. Open `index.html`.
+3. Create goals or choose **Load demo data**.
+4. Test updates, charts, filters, exports and theme switching.
+
+No build tools, packages or server are required.
+
+## GitHub Pages
+
+After merging the project into `main`:
+
+1. Open the GitHub repository.
+2. Go to **Settings → Pages**.
+3. Under **Build and deployment**, choose **Deploy from a branch**.
+4. Select `main` and `/ (root)`.
+5. Save.
+
+The live site will normally use:
+
+`https://YOUR-USERNAME.github.io/YOUR-REPOSITORY/`
