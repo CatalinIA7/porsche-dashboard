@@ -269,5 +269,8 @@ sideIncomeInput.addEventListener(
     }
   }
 );
+loadSavedSavings();
+loadMonthlyContribution();
 loadIncome();
+
 }
