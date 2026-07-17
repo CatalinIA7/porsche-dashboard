@@ -1,523 +1,330 @@
 (() => {
-  "use strict";
+"use strict";
 
-  const KEYS = {
-    history: "porscheSavingsHistory",
-    savings: "porscheSavings",
-    income: "porscheMonthlyIncome",
-    sideIncome: "porscheSideIncome",
-    contribution: "porscheMonthlyContribution",
-    goal: "porscheSavingsGoal",
-    theme: "porscheTheme"
+const STORAGE_KEY = "goalPilotGoalsV4";
+const THEME_KEY = "goalPilotTheme";
+const LEGACY_HISTORY_KEY = "porscheSavingsHistory";
+const LEGACY_GOAL_KEY = "porscheSavingsGoal";
+const LEGACY_CONTRIBUTION_KEY = "porscheMonthlyContribution";
+
+const icons = {vehicle:"🏎️",travel:"✈️",home:"🏠",technology:"💻",education:"🎓",emergency:"🛟",personal:"⭐"};
+const categoryNames = {vehicle:"Vehicle",travel:"Travel",home:"Home",technology:"Technology",education:"Education",emergency:"Emergency fund",personal:"Personal"};
+const colors = {lime:"#c9ff3d",blue:"#65a8ff",violet:"#a98bff",orange:"#ffad5c",pink:"#ff84b8"};
+const money = new Intl.NumberFormat("de-DE",{style:"currency",currency:"EUR",maximumFractionDigits:0});
+const compactDate = new Intl.DateTimeFormat("en-GB",{day:"numeric",month:"short"});
+const fullDate = new Intl.DateTimeFormat("en-GB",{day:"numeric",month:"short",year:"numeric"});
+const monthYear = new Intl.DateTimeFormat("en-GB",{month:"short",year:"numeric"});
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const clamp = (n,min,max) => Math.min(max,Math.max(min,n));
+const uid = () => `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+const escapeHtml = value => String(value).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;");
+
+let goals = loadGoals();
+let selectedGoalId = goals[0]?.id || null;
+let filter = "all";
+
+function normalizeGoal(goal,index=0){
+  const history = Array.isArray(goal.history) ? goal.history.map((e,i)=>({
+    id:String(e.id||`${Date.now()}-${index}-${i}`),
+    amount:Math.max(0,Number(e.amount??e.savings??0)||0),
+    date:new Date(e.date||Date.now()).toISOString()
+  })).sort((a,b)=>new Date(a.date)-new Date(b.date)) : [];
+  return {
+    id:String(goal.id||uid()),
+    name:String(goal.name||`Goal ${index+1}`),
+    target:Math.max(1,Number(goal.target)||1000),
+    contribution:Math.max(0,Number(goal.contribution)||0),
+    category:icons[goal.category]?goal.category:"personal",
+    color:colors[goal.color]?goal.color:"lime",
+    createdAt:goal.createdAt||new Date().toISOString(),
+    history
   };
+}
 
-  const DEFAULT_GOAL = 25000;
-  const money = new Intl.NumberFormat("de-DE", {
-    style: "currency",
-    currency: "EUR",
-    maximumFractionDigits: 0
+function migrateLegacy(){
+  try{
+    const raw=JSON.parse(localStorage.getItem(LEGACY_HISTORY_KEY)||"[]");
+    if(!Array.isArray(raw)||!raw.length) return [];
+    return [normalizeGoal({
+      name:"Porsche",
+      target:Number(localStorage.getItem(LEGACY_GOAL_KEY))||25000,
+      contribution:Number(localStorage.getItem(LEGACY_CONTRIBUTION_KEY))||0,
+      category:"vehicle",color:"lime",history:raw
+    })];
+  }catch{return []}
+}
+
+function loadGoals(){
+  try{
+    const parsed=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");
+    if(Array.isArray(parsed)) return parsed.map(normalizeGoal);
+  }catch{}
+  const migrated=migrateLegacy();
+  if(migrated.length) localStorage.setItem(STORAGE_KEY,JSON.stringify(migrated));
+  return migrated;
+}
+function saveGoals(){localStorage.setItem(STORAGE_KEY,JSON.stringify(goals))}
+function current(goal){return goal?.history.at(-1)?.amount||0}
+function progress(goal){return clamp(current(goal)/goal.target*100,0,100)}
+function completed(goal){return current(goal)>=goal.target}
+function totalSaved(){return goals.reduce((s,g)=>s+current(g),0)}
+function totalTarget(){return goals.reduce((s,g)=>s+g.target,0)}
+function totalAllocation(){return goals.filter(g=>!completed(g)).reduce((s,g)=>s+g.contribution,0)}
+function selectedGoal(){return goals.find(g=>g.id===selectedGoalId)||goals[0]||null}
+
+function render(){
+  if(!goals.some(g=>g.id===selectedGoalId)) selectedGoalId=goals[0]?.id||null;
+  renderMetrics(); renderGoals(); renderSelector(); renderAnalytics(); renderAllocation();
+}
+
+function renderMetrics(){
+  const saved=totalSaved(), target=totalTarget(), pct=target?clamp(saved/target*100,0,100):0;
+  $("#total-saved").textContent=money.format(saved);
+  $("#total-target-copy").textContent=target?`${money.format(target)} combined target`:"Across all goals";
+  $("#overall-progress").textContent=`${pct.toFixed(1)}%`;
+  $("#overall-progress-bar").style.width=`${pct}%`;
+  $("#sidebar-total-saved").textContent=money.format(saved);
+  $("#sidebar-progress").style.width=`${pct}%`;
+  $("#sidebar-progress-copy").textContent=`${pct.toFixed(1)}% funded`;
+  $("#active-goals").textContent=goals.filter(g=>!completed(g)).length;
+  $("#completed-goals-copy").textContent=`${goals.filter(completed).length} completed`;
+  $("#monthly-allocation").textContent=money.format(totalAllocation());
+
+  const recentChanges=goals.map(g=>{
+    const h=g.history; return h.length>1?h.at(-1).amount-h.at(-2).amount:0;
+  }).filter(v=>v!==0);
+  const latest=recentChanges.reduce((s,v)=>s+v,0);
+  $("#portfolio-change").textContent=latest>0?`+${money.format(latest)} latest`:latest<0?`${money.format(latest)} latest`:"No updates yet";
+
+  const unfinished=goals.filter(g=>!completed(g)).sort((a,b)=>progress(b)-progress(a));
+  const closest=unfinished[0];
+  $("#closest-goal").textContent=closest?closest.name:"—";
+  $("#closest-goal-copy").textContent=closest?`${progress(closest).toFixed(0)}% complete`:(goals.length?"All goals completed":"Create your first goal");
+}
+
+function renderGoals(){
+  const grid=$("#goal-grid"), empty=$("#goal-empty");
+  const visible=goals.filter(g=>filter==="all"||(filter==="active"&&!completed(g))||(filter==="completed"&&completed(g)));
+  grid.innerHTML="";
+  empty.hidden=goals.length>0;
+  if(!goals.length)return;
+  visible.forEach(goal=>{
+    const saved=current(goal), pct=progress(goal), remaining=Math.max(goal.target-saved,0);
+    const card=document.createElement("article");
+    card.className="goal-card";
+    card.style.setProperty("--goal-color",colors[goal.color]);
+    card.innerHTML=`
+      <div class="goal-card-header">
+        <div class="goal-identity"><div class="goal-icon">${icons[goal.category]}</div><div><h3>${escapeHtml(goal.name)}</h3><span class="goal-category">${categoryNames[goal.category]}</span></div></div>
+        <div class="goal-menu">
+          <button class="goal-menu-button" type="button" aria-label="Goal menu">···</button>
+          <div class="goal-menu-list">
+            <button data-action="edit" type="button">Edit goal</button>
+            <button data-action="export" type="button">Export CSV</button>
+            <button class="danger" data-action="delete" type="button">Delete goal</button>
+          </div>
+        </div>
+      </div>
+      <div class="goal-amount"><strong>${money.format(saved)}</strong><span>of ${money.format(goal.target)}</span></div>
+      <div class="progress-track"><span style="width:${pct}%"></span></div>
+      <div class="goal-meta"><span>${pct.toFixed(1)}% complete</span><span>${remaining?`${money.format(remaining)} left`:"Completed"}</span></div>
+      <div class="goal-actions">
+        <button class="accent-action" data-action="update" type="button">+ Add update</button>
+        <button data-action="view" type="button">View analytics</button>
+      </div>`;
+    card.querySelector(".goal-menu-button").addEventListener("click",e=>{e.stopPropagation();card.querySelector(".goal-menu").classList.toggle("open")});
+    card.querySelectorAll("[data-action]").forEach(btn=>btn.addEventListener("click",()=>{
+      const action=btn.dataset.action;
+      if(action==="update") openUpdate(goal.id);
+      if(action==="view"){selectedGoalId=goal.id;renderSelector();renderAnalytics();location.hash="analytics"}
+      if(action==="edit") openGoal(goal.id);
+      if(action==="delete") deleteGoal(goal.id);
+      if(action==="export") exportGoal(goal);
+    }));
+    grid.appendChild(card);
   });
-  const shortDate = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" });
-  const fullDate = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" });
-  const monthYear = new Intl.DateTimeFormat("en-GB", { month: "short", year: "numeric" });
+}
 
-  const $ = (selector) => document.querySelector(selector);
-  const $$ = (selector) => [...document.querySelectorAll(selector)];
+function renderSelector(){
+  const selector=$("#goal-selector");
+  selector.innerHTML=goals.map(g=>`<option value="${escapeHtml(g.id)}">${icons[g.category]} ${escapeHtml(g.name)}</option>`).join("");
+  selector.disabled=!goals.length;
+  if(selectedGoalId)selector.value=selectedGoalId;
+}
 
-  const state = {
-    history: loadHistory(),
-    goal: readNumber(KEYS.goal, DEFAULT_GOAL),
-    income: readNumber(KEYS.income, 0),
-    sideIncome: readNumber(KEYS.sideIncome, 0),
-    contribution: readNumber(KEYS.contribution, 0),
-    range: "all"
-  };
+function forecastLabel(goal){
+  const remaining=Math.max(goal.target-current(goal),0);
+  if(!remaining)return "Completed";
+  if(!goal.contribution)return "Not planned";
+  const months=Math.ceil(remaining/goal.contribution), date=new Date();
+  date.setMonth(date.getMonth()+months);
+  return monthYear.format(date);
+}
 
-  function readNumber(key, fallback = 0) {
-    const value = Number(localStorage.getItem(key));
-    return Number.isFinite(value) ? value : fallback;
+function renderAnalytics(){
+  const goal=selectedGoal();
+  const svg=$("#history-chart"), wrap=$("#chart-wrap"), empty=$("#chart-empty");
+  if(!goal){
+    $("#selected-goal-title").textContent="Goal analytics";
+    ["#selected-saved","#selected-target","#selected-remaining"].forEach(s=>$(s).textContent=money.format(0));
+    $("#selected-forecast").textContent="—"; svg.innerHTML="";wrap.hidden=true;empty.hidden=false;return;
   }
+  $("#selected-goal-title").textContent=goal.name;
+  $("#selected-saved").textContent=money.format(current(goal));
+  $("#selected-target").textContent=money.format(goal.target);
+  $("#selected-remaining").textContent=money.format(Math.max(goal.target-current(goal),0));
+  $("#selected-forecast").textContent=forecastLabel(goal);
 
-  function normalizeEntry(entry, index) {
-    const amount = Number(entry.amount ?? entry.savings ?? entry.value ?? 0);
-    const rawDate = entry.date ?? entry.timestamp ?? new Date().toISOString();
-    const date = new Date(rawDate);
-    return {
-      id: String(entry.id ?? `${date.getTime()}-${index}`),
-      amount: Number.isFinite(amount) ? Math.max(0, amount) : 0,
-      date: Number.isNaN(date.getTime()) ? new Date().toISOString() : date.toISOString()
-    };
-  }
+  if(!goal.history.length){svg.innerHTML="";wrap.hidden=true;empty.hidden=false;return}
+  wrap.hidden=false;empty.hidden=true;drawChart(goal);
+}
 
-  function loadHistory() {
-    try {
-      const parsed = JSON.parse(localStorage.getItem(KEYS.history) || "[]");
-      if (!Array.isArray(parsed)) return [];
-      return parsed.map(normalizeEntry).sort((a, b) => new Date(a.date) - new Date(b.date));
-    } catch {
-      return [];
+function drawChart(goal){
+  const svg=$("#history-chart"), actual=goal.history;
+  const forecast=[];
+  if(goal.contribution>0){
+    const last=actual.at(-1);
+    for(let m=1;m<=6;m++){
+      const date=new Date(last.date);date.setMonth(date.getMonth()+m);
+      forecast.push({amount:Math.min(last.amount+goal.contribution*m,goal.target),date:date.toISOString(),forecast:true});
+      if(forecast.at(-1).amount>=goal.target)break;
     }
   }
+  const points=[...actual,...forecast], W=900,H=380,p={t:32,r:28,b:46,l:68},pw=W-p.l-p.r,ph=H-p.t-p.b;
+  const max=Math.ceil(Math.max(goal.target,...points.map(x=>x.amount),1000)/1000)*1000;
+  const minD=new Date(points[0].date).getTime(), maxD0=new Date(points.at(-1).date).getTime(), maxD=maxD0===minD?minD+86400000:maxD0;
+  const x=d=>p.l+(new Date(d).getTime()-minD)/(maxD-minD)*pw, y=v=>p.t+ph-v/max*ph;
+  const path=arr=>arr.map((pt,i)=>`${i?"L":"M"} ${x(pt.date).toFixed(2)} ${y(pt.amount).toFixed(2)}`).join(" ");
+  let html=`<defs><linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${colors[goal.color]}" stop-opacity=".34"/><stop offset="100%" stop-color="${colors[goal.color]}" stop-opacity="0"/></linearGradient></defs>`;
+  for(let i=0;i<5;i++){const v=max*i/4,yy=y(v);html+=`<line x1="${p.l}" y1="${yy}" x2="${W-p.r}" y2="${yy}" stroke="var(--line)"/><text x="${p.l-12}" y="${yy+4}" text-anchor="end" fill="var(--muted)" font-size="11">${v>=1000?`€${(v/1000).toFixed(v%1000?1:0)}k`:`€${v}`}</text>`}
+  [0,Math.floor((points.length-1)/2),points.length-1].filter((v,i,a)=>a.indexOf(v)===i).forEach((idx,i,arr)=>{const pt=points[idx];html+=`<text x="${x(pt.date)}" y="${H-13}" text-anchor="${i===0?"start":i===arr.length-1?"end":"middle"}" fill="var(--muted)" font-size="11">${compactDate.format(new Date(pt.date))}</text>`});
+  const gy=y(goal.target);html+=`<line x1="${p.l}" y1="${gy}" x2="${W-p.r}" y2="${gy}" stroke="var(--muted)" stroke-dasharray="5 7"/><text x="${W-p.r}" y="${Math.max(gy-9,14)}" text-anchor="end" fill="var(--muted)" font-size="11">Target ${money.format(goal.target)}</text>`;
+  if(actual.length>1){html+=`<path d="${path(actual)} L ${x(actual.at(-1).date)} ${p.t+ph} L ${x(actual[0].date)} ${p.t+ph} Z" fill="url(#area)"/>`}
+  html+=`<path d="${path(actual)}" fill="none" stroke="${colors[goal.color]}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
+  if(forecast.length)html+=`<path d="${path([actual.at(-1),...forecast])}" fill="none" stroke="var(--muted)" stroke-width="3" stroke-dasharray="8 9"/>`;
+  points.forEach((pt,i)=>html+=`<g class="chart-point" tabindex="0" data-index="${i}" transform="translate(${x(pt.date)} ${y(pt.amount)})"><circle r="10" fill="transparent"/><circle r="${pt.forecast?4.5:5.5}" fill="${pt.forecast?"var(--surface)":colors[goal.color]}" stroke="${pt.forecast?"var(--muted)":"var(--accent-deep)"}" stroke-width="2"/></g>`);
+  svg.innerHTML=html;bindTooltip(points);
+}
 
-  function saveHistory() {
-    localStorage.setItem(KEYS.history, JSON.stringify(state.history));
-    localStorage.setItem(KEYS.savings, String(currentSavings()));
-  }
+function bindTooltip(points){
+  const tip=$("#chart-tooltip"),wrap=$("#chart-wrap");
+  $$(".chart-point").forEach(el=>{
+    const show=()=>{const pt=points[Number(el.dataset.index)],box=el.getBoundingClientRect(),wb=wrap.getBoundingClientRect();tip.innerHTML=`<span>${fullDate.format(new Date(pt.date))}${pt.forecast?" · Forecast":""}</span><strong>${money.format(pt.amount)}</strong>`;tip.hidden=false;tip.style.left=`${box.left-wb.left+box.width/2}px`;tip.style.top=`${box.top-wb.top+box.height/2}px`};
+    el.addEventListener("mouseenter",show);el.addEventListener("mouseleave",()=>tip.hidden=true);el.addEventListener("focus",show);el.addEventListener("blur",()=>tip.hidden=true);
+  });
+}
 
-  function currentSavings() {
-    if (state.history.length) return state.history[state.history.length - 1].amount;
-    return readNumber(KEYS.savings, 0);
-  }
+function renderAllocation(){
+  const list=$("#allocation-list");
+  list.innerHTML="";
+  goals.filter(g=>!completed(g)).sort((a,b)=>b.contribution-a.contribution).forEach(g=>{
+    const row=document.createElement("div");row.className="allocation-row";row.style.setProperty("--goal-color",colors[g.color]);
+    row.innerHTML=`<span class="allocation-dot"></span><div class="allocation-copy"><strong>${escapeHtml(g.name)}</strong><span>${progress(g).toFixed(0)}% complete</span></div><strong>${money.format(g.contribution)}</strong>`;
+    list.appendChild(row);
+  });
+  if(!list.children.length)list.innerHTML='<p class="metric-subtitle">No active monthly allocations.</p>';
+  $("#allocation-total").textContent=money.format(totalAllocation());
+}
 
-  function setText(selector, text) {
-    const element = $(selector);
-    if (element) element.textContent = text;
-  }
+function openGoal(id=null){
+  const goal=goals.find(g=>g.id===id);
+  $("#goal-dialog-title").textContent=goal?"Edit goal":"Create goal";
+  $("#goal-id-input").value=goal?.id||"";
+  $("#goal-name-input").value=goal?.name||"";
+  $("#goal-target-input").value=goal?.target||"";
+  $("#goal-contribution-input").value=goal?.contribution||"";
+  $("#goal-category-input").value=goal?.category||"personal";
+  $("#goal-color-input").value=goal?.color||"lime";
+  $("#goal-form-message").textContent="";
+  $("#goal-dialog").showModal();
+}
 
-  function clamp(value, min, max) {
-    return Math.min(max, Math.max(min, value));
-  }
+function saveGoal(e){
+  e.preventDefault();
+  const id=$("#goal-id-input").value,name=$("#goal-name-input").value.trim(),target=Number($("#goal-target-input").value),contribution=Number($("#goal-contribution-input").value)||0;
+  if(!name||!Number.isFinite(target)||target<=0){$("#goal-form-message").textContent="Enter a name and valid target.";return}
+  const existing=goals.find(g=>g.id===id);
+  if(existing){Object.assign(existing,{name,target,contribution:Math.max(0,contribution),category:$("#goal-category-input").value,color:$("#goal-color-input").value})}
+  else{const goal=normalizeGoal({id:uid(),name,target,contribution,category:$("#goal-category-input").value,color:$("#goal-color-input").value,history:[]});goals.push(goal);selectedGoalId=goal.id}
+  saveGoals();$("#goal-dialog").close();render();
+}
 
-  function escapeHtml(value) {
-    return String(value)
-      .replaceAll("&", "&amp;")
-      .replaceAll("<", "&lt;")
-      .replaceAll(">", "&gt;")
-      .replaceAll('"', "&quot;")
-      .replaceAll("'", "&#039;");
-  }
+function openUpdate(goalId,entryId=null){
+  const goal=goals.find(g=>g.id===goalId),entry=goal?.history.find(e=>e.id===entryId);
+  if(!goal)return;
+  $("#update-dialog-title").textContent=entry?`Edit ${goal.name} update`:`Update ${goal.name}`;
+  $("#update-goal-id").value=goal.id;$("#update-entry-id").value=entry?.id||"";
+  $("#update-amount-input").value=entry?.amount||current(goal)||"";
+  $("#update-date-input").value=(entry?.date||new Date().toISOString()).slice(0,10);
+  $("#update-form-message").textContent="";$("#update-dialog").showModal();
+}
 
-  function render() {
-    renderMetrics();
-    renderChart();
-    renderHistory();
-    renderInsights();
-    populateSettings();
-  }
+function saveUpdate(e){
+  e.preventDefault();
+  const goal=goals.find(g=>g.id===$("#update-goal-id").value),amount=Number($("#update-amount-input").value),date=$("#update-date-input").value,entryId=$("#update-entry-id").value;
+  if(!goal||!Number.isFinite(amount)||amount<0||!date){$("#update-form-message").textContent="Enter a valid amount and date.";return}
+  const iso=new Date(`${date}T12:00:00`).toISOString(),entry=goal.history.find(e=>e.id===entryId);
+  if(entry){entry.amount=amount;entry.date=iso}else goal.history.push({id:uid(),amount,date:iso});
+  goal.history.sort((a,b)=>new Date(a.date)-new Date(b.date));selectedGoalId=goal.id;saveGoals();$("#update-dialog").close();render();
+}
 
-  function renderMetrics() {
-    const savings = currentSavings();
-    const totalIncome = state.income + state.sideIncome;
-    const progress = state.goal > 0 ? clamp((savings / state.goal) * 100, 0, 100) : 0;
-    const remaining = Math.max(state.goal - savings, 0);
+function deleteGoal(id){
+  const goal=goals.find(g=>g.id===id);
+  if(!goal||!confirm(`Delete "${goal.name}" and all its history?`))return;
+  goals=goals.filter(g=>g.id!==id);saveGoals();render();
+}
+function csvCell(v){const t=String(v);return /[",\n]/.test(t)?`"${t.replaceAll('"','""')}"`:t}
+function download(name,rows){
+  const csv=rows.map(r=>r.map(csvCell).join(",")).join("\n"),blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+}
+function exportGoal(goal){
+  const rows=[["Goal","Category","Target EUR","Monthly allocation EUR","Date","Saved EUR"]];
+  if(goal.history.length)goal.history.forEach(e=>rows.push([goal.name,categoryNames[goal.category],goal.target,goal.contribution,e.date.slice(0,10),e.amount]));
+  else rows.push([goal.name,categoryNames[goal.category],goal.target,goal.contribution,"",0]);
+  download(`${goal.name.toLowerCase().replace(/[^a-z0-9]+/g,"-")}-history.csv`,rows);
+}
+function exportAll(){
+  if(!goals.length){alert("Create a goal before exporting.");return}
+  const rows=[["Goal","Category","Target EUR","Monthly allocation EUR","Date","Saved EUR"]];
+  goals.forEach(g=>g.history.length?g.history.forEach(e=>rows.push([g.name,categoryNames[g.category],g.target,g.contribution,e.date.slice(0,10),e.amount])):rows.push([g.name,categoryNames[g.category],g.target,g.contribution,"",0]));
+  download(`goalpilot-export-${new Date().toISOString().slice(0,10)}.csv`,rows);
+}
 
-    setText("#current-savings", money.format(savings));
-    setText("#goal-remaining", remaining ? `${money.format(remaining)} remaining` : "Goal reached");
-    setText("#progress-percentage", `${progress.toFixed(1)}%`);
-    setText("#monthly-income-display", money.format(totalIncome));
-    setText("#annual-income-display", `${money.format(totalIncome * 12)} yearly`);
-    setText("#monthly-contribution-display", money.format(state.contribution));
-    setText("#savings-rate-display", totalIncome ? `${((state.contribution / totalIncome) * 100).toFixed(1)}% savings rate` : "0% savings rate");
-    setText("#sidebar-goal-value", money.format(state.goal));
-    setText("#sidebar-progress-copy", `${progress.toFixed(1)}% funded`);
+function loadDemo(){
+  if(goals.length&&!confirm("Replace your current goals with demo data?"))return;
+  const now=new Date(), d=(months,amount)=>{const x=new Date(now);x.setMonth(x.getMonth()-months);return{id:uid(),date:x.toISOString(),amount}};
+  goals=[
+    normalizeGoal({name:"Porsche 911",target:50000,contribution:800,category:"vehicle",color:"lime",history:[d(4,4800),d(3,5600),d(2,6500),d(1,7350),d(0,8200)]}),
+    normalizeGoal({name:"Japan trip",target:4500,contribution:300,category:"travel",color:"blue",history:[d(3,900),d(2,1450),d(1,1950),d(0,2400)]}),
+    normalizeGoal({name:"Emergency fund",target:10000,contribution:400,category:"emergency",color:"violet",history:[d(2,3200),d(1,3650),d(0,4100)]})
+  ];
+  selectedGoalId=goals[0].id;saveGoals();render();
+}
 
-    $("#progress-bar").style.width = `${progress}%`;
-    $("#sidebar-progress").style.width = `${progress}%`;
+function applyTheme(theme){
+  document.documentElement.dataset.theme=theme;localStorage.setItem(THEME_KEY,theme);
+  $("#theme-icon").textContent=theme==="dark"?"☀":"☾";$("#theme-label").textContent=theme==="dark"?"Light mode":"Dark mode";
+}
 
-    const previous = state.history.at(-2)?.amount ?? savings;
-    const change = savings - previous;
-    setText("#fund-change-pill", change > 0 ? `+${money.format(change)} latest` : change < 0 ? `${money.format(change)} latest` : "No change yet");
+function bind(){
+  $("#open-goal-dialog").addEventListener("click",()=>openGoal());
+  $("#empty-new-goal").addEventListener("click",()=>openGoal());
+  $("#goal-form").addEventListener("submit",saveGoal);
+  $("#update-form").addEventListener("submit",saveUpdate);
+  $$(".close-dialog").forEach(b=>b.addEventListener("click",()=>$("#goal-dialog").close()));
+  $$(".close-update-dialog").forEach(b=>b.addEventListener("click",()=>$("#update-dialog").close()));
+  $("#goal-selector").addEventListener("change",e=>{selectedGoalId=e.target.value;renderAnalytics()});
+  $$(".filter-button").forEach(b=>b.addEventListener("click",()=>{filter=b.dataset.filter;$$(".filter-button").forEach(x=>x.classList.toggle("active",x===b));renderGoals()}));
+  $("#export-all-button").addEventListener("click",exportAll);
+  $("#load-demo-button").addEventListener("click",loadDemo);
+  $("#reset-app-button").addEventListener("click",()=>{if(confirm("Delete all GoalPilot data?")){goals=[];selectedGoalId=null;saveGoals();render()}});
+  $("#theme-toggle").addEventListener("click",()=>applyTheme(document.documentElement.dataset.theme==="dark"?"light":"dark"));
+  document.addEventListener("click",()=>$$(".goal-menu").forEach(m=>m.classList.remove("open")));
+}
 
-    if (state.contribution > 0 && remaining > 0) {
-      const months = Math.ceil(remaining / state.contribution);
-      const target = new Date();
-      target.setMonth(target.getMonth() + months);
-      setText("#target-date", monthYear.format(target));
-      setText("#months-remaining", `${months} month${months === 1 ? "" : "s"} remaining`);
-    } else if (remaining === 0) {
-      setText("#target-date", "Goal reached");
-      setText("#months-remaining", "Time to choose the car");
-    } else {
-      setText("#target-date", "—");
-      setText("#months-remaining", "Add a contribution");
-    }
-  }
-
-  function filteredHistory() {
-    if (state.range === "all") return state.history;
-    const cutoff = new Date();
-    cutoff.setDate(cutoff.getDate() - Number(state.range));
-    return state.history.filter((entry) => new Date(entry.date) >= cutoff);
-  }
-
-  function forecastPoints(history) {
-    if (!history.length || state.contribution <= 0) return [];
-    const last = history.at(-1);
-    const points = [];
-    for (let month = 1; month <= 6; month += 1) {
-      const date = new Date(last.date);
-      date.setMonth(date.getMonth() + month);
-      points.push({
-        id: `forecast-${month}`,
-        amount: Math.min(last.amount + state.contribution * month, state.goal),
-        date: date.toISOString(),
-        forecast: true
-      });
-      if (points.at(-1).amount >= state.goal) break;
-    }
-    return points;
-  }
-
-  function renderChart() {
-    const svg = $("#history-chart");
-    const empty = $("#chart-empty");
-    const wrap = $("#chart-wrap");
-    const history = filteredHistory();
-
-    if (!history.length) {
-      svg.innerHTML = "";
-      empty.hidden = false;
-      wrap.hidden = true;
-      return;
-    }
-
-    empty.hidden = true;
-    wrap.hidden = false;
-
-    const forecast = forecastPoints(history);
-    const allPoints = [...history, ...forecast];
-    const width = 900;
-    const height = 400;
-    const pad = { top: 38, right: 30, bottom: 48, left: 70 };
-    const plotW = width - pad.left - pad.right;
-    const plotH = height - pad.top - pad.bottom;
-    const maxValue = Math.max(state.goal, ...allPoints.map((p) => p.amount), 1000);
-    const roundedMax = Math.ceil(maxValue / 5000) * 5000;
-    const minDate = new Date(allPoints[0].date).getTime();
-    let maxDate = new Date(allPoints.at(-1).date).getTime();
-    if (maxDate === minDate) maxDate += 86400000;
-
-    const x = (date) => pad.left + ((new Date(date).getTime() - minDate) / (maxDate - minDate)) * plotW;
-    const y = (value) => pad.top + plotH - (value / roundedMax) * plotH;
-    const linePath = (points) => points.map((p, i) => `${i ? "L" : "M"} ${x(p.date).toFixed(2)} ${y(p.amount).toFixed(2)}`).join(" ");
-
-    const yTicks = Array.from({ length: 5 }, (_, index) => roundedMax * (index / 4));
-    const xTickIndexes = [...new Set([0, Math.floor((allPoints.length - 1) / 2), allPoints.length - 1])];
-
-    let markup = `
-      <defs>
-        <linearGradient id="areaGradient" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#c9ff3d" stop-opacity=".34"/>
-          <stop offset="100%" stop-color="#c9ff3d" stop-opacity="0"/>
-        </linearGradient>
-        <filter id="pointGlow" x="-100%" y="-100%" width="300%" height="300%">
-          <feGaussianBlur stdDeviation="4" result="blur"/>
-          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-        </filter>
-      </defs>`;
-
-    yTicks.forEach((tick) => {
-      const tickY = y(tick);
-      markup += `
-        <line x1="${pad.left}" y1="${tickY}" x2="${width - pad.right}" y2="${tickY}" stroke="var(--line)" stroke-width="1"/>
-        <text x="${pad.left - 14}" y="${tickY + 4}" text-anchor="end" fill="var(--muted)" font-size="11">${escapeHtml(compactMoney(tick))}</text>`;
-    });
-
-    xTickIndexes.forEach((index) => {
-      const point = allPoints[index];
-      markup += `<text x="${x(point.date)}" y="${height - 14}" text-anchor="${index === 0 ? "start" : index === allPoints.length - 1 ? "end" : "middle"}" fill="var(--muted)" font-size="11">${escapeHtml(shortDate.format(new Date(point.date)))}</text>`;
-    });
-
-    const goalY = y(state.goal);
-    markup += `
-      <line x1="${pad.left}" y1="${goalY}" x2="${width - pad.right}" y2="${goalY}" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="5 7" opacity=".65"/>
-      <text x="${width - pad.right}" y="${Math.max(goalY - 10, 15)}" text-anchor="end" fill="var(--muted)" font-size="11">Goal ${escapeHtml(money.format(state.goal))}</text>`;
-
-    if (history.length > 1) {
-      const area = `${linePath(history)} L ${x(history.at(-1).date)} ${pad.top + plotH} L ${x(history[0].date)} ${pad.top + plotH} Z`;
-      markup += `<path d="${area}" fill="url(#areaGradient)"/>`;
-    }
-
-    markup += `<path d="${linePath(history)}" fill="none" stroke="#c9ff3d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
-
-    if (forecast.length) {
-      const forecastPath = linePath([history.at(-1), ...forecast]);
-      markup += `<path d="${forecastPath}" fill="none" stroke="var(--muted)" stroke-width="3" stroke-dasharray="8 9" stroke-linecap="round"/>`;
-    }
-
-    allPoints.forEach((point, index) => {
-      const isActual = !point.forecast;
-      markup += `
-        <g class="chart-point" tabindex="0" role="button"
-           data-index="${index}"
-           data-amount="${point.amount}"
-           data-date="${escapeHtml(point.date)}"
-           data-forecast="${point.forecast ? "true" : "false"}"
-           transform="translate(${x(point.date)} ${y(point.amount)})">
-          <circle r="${isActual ? 10 : 8}" fill="transparent"/>
-          <circle r="${isActual ? 5.5 : 4.5}" fill="${isActual ? "#c9ff3d" : "var(--surface)"}" stroke="${isActual ? "var(--accent-deep)" : "var(--muted)"}" stroke-width="2" ${index === history.length - 1 ? 'filter="url(#pointGlow)"' : ""}/>
-        </g>`;
-    });
-
-    svg.innerHTML = markup;
-    bindChartPoints(allPoints);
-  }
-
-  function compactMoney(value) {
-    if (value >= 1000) return `€${(value / 1000).toFixed(value % 1000 ? 1 : 0)}k`;
-    return `€${Math.round(value)}`;
-  }
-
-  function bindChartPoints(points) {
-    const tooltip = $("#chart-tooltip");
-    const wrap = $("#chart-wrap");
-
-    $$(".chart-point").forEach((pointElement) => {
-      const show = () => {
-        const index = Number(pointElement.dataset.index);
-        const point = points[index];
-        const previous = index > 0 ? points[index - 1].amount : point.amount;
-        const change = point.amount - previous;
-        const box = pointElement.getBoundingClientRect();
-        const wrapBox = wrap.getBoundingClientRect();
-
-        tooltip.innerHTML = `
-          <span>${escapeHtml(fullDate.format(new Date(point.date)))}${point.forecast ? " · Forecast" : ""}</span>
-          <strong>${escapeHtml(money.format(point.amount))}</strong>
-          <span>${change > 0 ? `+${escapeHtml(money.format(change))} from previous` : index ? `${escapeHtml(money.format(change))} from previous` : "First update"}</span>`;
-        tooltip.hidden = false;
-        tooltip.style.left = `${box.left - wrapBox.left + box.width / 2}px`;
-        tooltip.style.top = `${box.top - wrapBox.top + box.height / 2}px`;
-      };
-      const hide = () => { tooltip.hidden = true; };
-      pointElement.addEventListener("mouseenter", show);
-      pointElement.addEventListener("mouseleave", hide);
-      pointElement.addEventListener("focus", show);
-      pointElement.addEventListener("blur", hide);
-    });
-  }
-
-  function renderHistory() {
-    const list = $("#history-list");
-    const empty = $("#history-empty");
-    list.innerHTML = "";
-
-    if (!state.history.length) {
-      empty.hidden = false;
-      return;
-    }
-
-    empty.hidden = true;
-    [...state.history].reverse().slice(0, 8).forEach((entry) => {
-      const index = state.history.findIndex((item) => item.id === entry.id);
-      const previous = index > 0 ? state.history[index - 1].amount : entry.amount;
-      const change = entry.amount - previous;
-      const date = new Date(entry.date);
-      const row = document.createElement("div");
-      row.className = "history-row";
-      row.innerHTML = `
-        <div class="history-date-box"><strong>${date.getDate()}</strong><span>${shortDate.format(date).split(" ")[1]}</span></div>
-        <div class="history-main"><strong>${escapeHtml(money.format(entry.amount))}</strong><span>${escapeHtml(fullDate.format(date))}</span></div>
-        <span class="change-positive">${change > 0 ? "+" : ""}${escapeHtml(money.format(change))}</span>
-        <div class="row-actions">
-          <button class="icon-button edit-entry" type="button" data-id="${escapeHtml(entry.id)}" aria-label="Edit entry">✎</button>
-          <button class="icon-button delete-entry" type="button" data-id="${escapeHtml(entry.id)}" aria-label="Delete entry">×</button>
-        </div>`;
-      list.appendChild(row);
-    });
-
-    $$(".edit-entry").forEach((button) => button.addEventListener("click", () => openEditDialog(button.dataset.id)));
-    $$(".delete-entry").forEach((button) => button.addEventListener("click", () => deleteEntry(button.dataset.id)));
-  }
-
-  function renderInsights() {
-    const savings = currentSavings();
-    const milestones = [1000, 2500, 5000, 10000, 15000, 20000, state.goal]
-      .filter((value, index, values) => value <= state.goal && values.indexOf(value) === index)
-      .sort((a, b) => a - b);
-    const next = milestones.find((value) => value > savings) ?? state.goal;
-    const previousMilestone = [...milestones].reverse().find((value) => value <= savings) ?? 0;
-    const sectionProgress = next === previousMilestone ? 100 : clamp(((savings - previousMilestone) / (next - previousMilestone)) * 100, 0, 100);
-
-    setText("#next-milestone-value", money.format(next));
-    setText("#next-milestone-percent", `${sectionProgress.toFixed(0)}%`);
-    setText("#milestone-copy", savings >= state.goal ? "You reached the Porsche goal." : `${money.format(Math.max(next - savings, 0))} until your next milestone.`);
-    $("#milestone-ring").style.strokeDashoffset = String(402 - 402 * (sectionProgress / 100));
-
-    const changes = state.history.slice(1).map((entry, index) => entry.amount - state.history[index].amount);
-    const positiveChanges = changes.filter((change) => change > 0);
-    const average = positiveChanges.length ? positiveChanges.reduce((sum, value) => sum + value, 0) / positiveChanges.length : 0;
-    const best = positiveChanges.length ? Math.max(...positiveChanges) : 0;
-
-    setText("#average-increase", money.format(average));
-    setText("#best-increase", money.format(best));
-    setText("#total-updates", String(state.history.length));
-
-    if (state.contribution > 0) {
-      const pace = state.contribution >= 1000 ? "Aggressive" : state.contribution >= 500 ? "Strong" : "Steady";
-      setText("#goal-pace", pace);
-    } else {
-      setText("#goal-pace", "Not set");
-    }
-  }
-
-  function populateSettings() {
-    $("#goal-input").value = state.goal;
-    $("#monthly-income-input").value = state.income || "";
-    $("#side-income-input").value = state.sideIncome || "";
-    $("#monthly-contribution").value = state.contribution || "";
-  }
-
-  function openNewDialog() {
-    $("#dialog-title").textContent = "Add progress";
-    $("#editing-entry-id").value = "";
-    $("#savings-input").value = currentSavings() || "";
-    $("#entry-date-input").value = new Date().toISOString().slice(0, 10);
-    $("#entry-message").textContent = "";
-    $("#entry-dialog").showModal();
-  }
-
-  function openEditDialog(id) {
-    const entry = state.history.find((item) => item.id === id);
-    if (!entry) return;
-    $("#dialog-title").textContent = "Edit update";
-    $("#editing-entry-id").value = id;
-    $("#savings-input").value = entry.amount;
-    $("#entry-date-input").value = entry.date.slice(0, 10);
-    $("#entry-message").textContent = "";
-    $("#entry-dialog").showModal();
-  }
-
-  function closeDialog() {
-    $("#entry-dialog").close();
-  }
-
-  function saveEntry(event) {
-    event.preventDefault();
-    const amount = Number($("#savings-input").value);
-    const dateValue = $("#entry-date-input").value;
-    const editingId = $("#editing-entry-id").value;
-
-    if (!Number.isFinite(amount) || amount < 0 || !dateValue) {
-      $("#entry-message").textContent = "Enter a valid amount and date.";
-      return;
-    }
-
-    const isoDate = new Date(`${dateValue}T12:00:00`).toISOString();
-    if (editingId) {
-      const entry = state.history.find((item) => item.id === editingId);
-      if (entry) {
-        entry.amount = amount;
-        entry.date = isoDate;
-      }
-    } else {
-      state.history.push({
-        id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
-        amount,
-        date: isoDate
-      });
-    }
-
-    state.history.sort((a, b) => new Date(a.date) - new Date(b.date));
-    saveHistory();
-    closeDialog();
-    render();
-  }
-
-  function deleteEntry(id) {
-    const entry = state.history.find((item) => item.id === id);
-    if (!entry || !confirm(`Delete the ${money.format(entry.amount)} update?`)) return;
-    state.history = state.history.filter((item) => item.id !== id);
-    saveHistory();
-    render();
-  }
-
-  function clearHistory() {
-    if (!state.history.length || !confirm("Delete all savings history? This cannot be undone.")) return;
-    state.history = [];
-    saveHistory();
-    render();
-  }
-
-  function saveSettings(event) {
-    event.preventDefault();
-    state.goal = Math.max(Number($("#goal-input").value) || DEFAULT_GOAL, 1);
-    state.income = Math.max(Number($("#monthly-income-input").value) || 0, 0);
-    state.sideIncome = Math.max(Number($("#side-income-input").value) || 0, 0);
-    state.contribution = Math.max(Number($("#monthly-contribution").value) || 0, 0);
-
-    localStorage.setItem(KEYS.goal, String(state.goal));
-    localStorage.setItem(KEYS.income, String(state.income));
-    localStorage.setItem(KEYS.sideIncome, String(state.sideIncome));
-    localStorage.setItem(KEYS.contribution, String(state.contribution));
-
-    $("#settings-message").textContent = "Settings saved.";
-    render();
-    window.setTimeout(() => { $("#settings-message").textContent = ""; }, 1800);
-  }
-
-  function exportCsv() {
-    if (!state.history.length) {
-      alert("Add at least one savings update before exporting.");
-      return;
-    }
-    const rows = [["Date", "Savings (EUR)", "Change (EUR)"]];
-    state.history.forEach((entry, index) => {
-      const previous = index > 0 ? state.history[index - 1].amount : entry.amount;
-      rows.push([entry.date.slice(0, 10), entry.amount, entry.amount - previous]);
-    });
-    const csv = rows.map((row) => row.map(csvCell).join(",")).join("\n");
-    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `porsche-savings-${new Date().toISOString().slice(0, 10)}.csv`;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    URL.revokeObjectURL(url);
-  }
-
-  function csvCell(value) {
-    const text = String(value);
-    return /[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
-  }
-
-  function applyTheme(theme) {
-    document.documentElement.dataset.theme = theme;
-    localStorage.setItem(KEYS.theme, theme);
-    setText("#theme-icon", theme === "dark" ? "☀" : "☾");
-    setText("#theme-label", theme === "dark" ? "Light mode" : "Dark mode");
-  }
-
-  function toggleTheme() {
-    applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
-  }
-
-  function bindEvents() {
-    $("#open-entry-dialog").addEventListener("click", openNewDialog);
-    $("#empty-add-button").addEventListener("click", openNewDialog);
-    $("#close-entry-dialog").addEventListener("click", closeDialog);
-    $("#cancel-entry-button").addEventListener("click", closeDialog);
-    $("#entry-form").addEventListener("submit", saveEntry);
-    $("#settings-form").addEventListener("submit", saveSettings);
-    $("#clear-history-button").addEventListener("click", clearHistory);
-    $("#export-button").addEventListener("click", exportCsv);
-    $("#theme-toggle").addEventListener("click", toggleTheme);
-
-    $$(".range-button").forEach((button) => {
-      button.addEventListener("click", () => {
-        state.range = button.dataset.range;
-        $$(".range-button").forEach((item) => item.classList.toggle("active", item === button));
-        renderChart();
-      });
-    });
-
-    $$(".nav-link").forEach((link) => {
-      link.addEventListener("click", () => {
-        $$(".nav-link").forEach((item) => item.classList.remove("active"));
-        link.classList.add("active");
-      });
-    });
-
-    window.addEventListener("resize", () => {
-      $("#chart-tooltip").hidden = true;
-    });
-  }
-
-  const storedTheme = localStorage.getItem(KEYS.theme);
-  const initialTheme = storedTheme || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-  applyTheme(initialTheme);
-  bindEvents();
-  render();
+const storedTheme=localStorage.getItem(THEME_KEY);
+applyTheme(storedTheme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));
+bind();render();
 })();

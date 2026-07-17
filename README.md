@@ -1,33 +1,41 @@
-# Road to Porsche — Version 3 Test Build
+# GoalPilot — Version 4
 
-A dependency-free redesign of the Road to Porsche personal finance dashboard.
+GoalPilot is a dependency-free, multi-goal savings dashboard built from the original Road to Porsche project.
 
-## Highlights
+## Features
 
-- Premium responsive dashboard layout
-- Interactive SVG savings chart
-- Hover and keyboard tooltips
-- 30-day, 90-day and all-time filters
-- Six-month savings forecast
-- Goal and milestone tracking
-- Editable and deletable history entries
-- CSV export
-- Persistent light/dark mode
-- Browser localStorage persistence
-- Existing `porscheSavingsHistory` data is reused when available
+- Create, edit and delete multiple financial goals
+- Categories, icons and goal accent colors
+- Independent savings histories for every goal
+- Interactive SVG chart with hover and keyboard tooltips
+- Six-month goal forecasts
+- Monthly allocation overview
+- Active and completed goal filters
+- Per-goal and full portfolio CSV export
+- Responsive light and dark themes
+- Browser `localStorage` persistence
+- Automatic migration of existing Road to Porsche history into a Porsche goal
+- Optional demo data
 
 ## Test locally
 
-1. Extract this folder.
-2. Open `index.html` in a modern browser.
-3. Add savings updates and financial settings.
-4. Hover over chart points.
-5. Test the filters, editing, deleting, CSV export and theme toggle.
+1. Extract the ZIP.
+2. Open `index.html`.
+3. Create goals or choose **Load demo data**.
+4. Test updates, charts, filters, exports and theme switching.
 
-No installation or server is required.
+No build tools, packages or server are required.
 
-## Important
+## GitHub Pages
 
-This is a separate Version 3 test build. Keep your current repository files backed up until you decide whether to adopt it.
+After merging the project into `main`:
 
-Google Fonts are loaded when internet access is available. The dashboard falls back to system fonts when offline.
+1. Open the GitHub repository.
+2. Go to **Settings → Pages**.
+3. Under **Build and deployment**, choose **Deploy from a branch**.
+4. Select `main` and `/ (root)`.
+5. Save.
+
+The live site will normally use:
+
+`https://YOUR-USERNAME.github.io/YOUR-REPOSITORY/`
