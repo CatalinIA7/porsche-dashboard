@@ -40,14 +40,21 @@
         <span id="progress-percentage">0%</span>
       </div>
 
-      <div class="progress-track" aria-label="Savings progress">
+      <div
+        class="progress-track"
+        role="progressbar"
+        aria-label="Savings progress"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow="0"
+        id="progress-track"
+      >
         <div class="progress-bar" id="progress-bar"></div>
       </div>
     </section>
 
     <section class="panel">
       <h2>Update Your Savings</h2>
-
       <label for="savings-input">Current Porsche fund</label>
 
       <div class="input-group">
@@ -66,18 +73,36 @@
 
     <section class="panel history-panel">
       <div class="section-heading">
-        <h2>Savings History</h2>
-        <button id="clear-history-button" class="secondary-button" type="button">Delete all entries</button>
+        <div>
+          <h2>Savings History</h2>
+          <p class="section-description">Every savings update is stored in this browser.</p>
+        </div>
+        <button id="clear-history-button" class="secondary-button" type="button">
+          Delete all entries
+        </button>
       </div>
 
-      <svg id="history-chart" class="history-chart" viewBox="0 0 420 220" role="img" aria-label="Savings history chart"></svg>
+      <div class="chart-wrapper">
+        <svg
+          id="history-chart"
+          class="history-chart"
+          viewBox="0 0 720 300"
+          role="img"
+          aria-labelledby="chart-title chart-description"
+        >
+          <title id="chart-title">Porsche savings history</title>
+          <desc id="chart-description">
+            A line chart showing saved Porsche fund amounts over time.
+          </desc>
+        </svg>
+      </div>
 
+      <p id="history-message" class="message" aria-live="polite"></p>
       <ul id="history-list" class="history-list" aria-label="Savings history entries"></ul>
     </section>
 
     <section class="panel">
       <h2>Savings Forecast</h2>
-
       <label for="monthly-contribution">Planned monthly contribution</label>
 
       <div class="input-group">

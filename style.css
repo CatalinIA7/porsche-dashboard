@@ -43,8 +43,14 @@ input {
   font-size: clamp(2.5rem, 6vw, 5rem);
 }
 
-.hero > p:last-child {
+.hero > p:last-child,
+.section-description {
   color: #b8bbc2;
+}
+
+.section-description {
+  margin: -4px 0 0;
+  font-size: 0.92rem;
 }
 
 .cards {
@@ -165,7 +171,8 @@ input {
   color: #ffffff;
 }
 
-input:focus {
+input:focus,
+button:focus-visible {
   outline: 2px solid #ffffff;
   outline-offset: 2px;
 }
@@ -193,33 +200,65 @@ button:hover {
   background: #3b404b;
 }
 
-.history-chart {
+.chart-wrapper {
   width: 100%;
-  height: 220px;
-  margin-top: 16px;
+  margin-top: 22px;
+  overflow-x: auto;
+  border: 1px solid #343740;
+  border-radius: 14px;
+  background: #15171b;
 }
 
-.history-grid {
+.history-chart {
+  display: block;
+  width: 100%;
+  min-width: 620px;
+  height: auto;
+}
+
+.chart-grid {
   stroke: #343740;
   stroke-width: 1;
 }
 
-.history-target {
-  stroke: #8f94a3;
-  stroke-width: 1.5;
-  stroke-dasharray: 5 4;
+.chart-axis-label {
+  fill: #8f94a3;
+  font-size: 12px;
 }
 
-.history-line {
+.chart-target {
+  stroke: #8f94a3;
+  stroke-width: 1.5;
+  stroke-dasharray: 7 6;
+}
+
+.chart-target-label {
+  fill: #aeb3bd;
+  font-size: 12px;
+}
+
+.chart-line {
   fill: none;
   stroke: #f4f4f4;
-  stroke-width: 3;
+  stroke-width: 4;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
-.history-point {
+.chart-area {
+  fill: rgba(244, 244, 244, 0.08);
+}
+
+.chart-point {
   fill: #f4f4f4;
+  stroke: #15171b;
+  stroke-width: 3;
+}
+
+.chart-date-label {
+  fill: #aeb3bd;
+  font-size: 11px;
+  text-anchor: middle;
 }
 
 .history-list {
@@ -234,28 +273,29 @@ button:hover {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 16px;
   padding: 14px 16px;
   border: 1px solid #343740;
   border-radius: 12px;
   background: #15171b;
 }
 
-.history-date {
-  margin: 0 0 4px;
+.history-date,
+.history-change {
+  margin: 0;
   color: #aeb3bd;
   font-size: 0.9rem;
 }
 
-.history-meta {
-  margin: 6px 0 0;
-  color: #8f94a3;
-  font-size: 0.85rem;
+.history-amount {
+  margin: 4px 0 0;
+  font-weight: 700;
 }
 
-.history-amount {
-  margin: 0;
-  font-weight: 700;
+.history-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
 .history-delete {
@@ -271,8 +311,8 @@ button:hover {
 }
 
 .history-empty {
-  margin: 0;
-  padding: 16px;
+  margin: 18px 0 0;
+  padding: 18px;
   border: 1px dashed #343740;
   border-radius: 12px;
   text-align: center;
@@ -292,5 +332,15 @@ button:hover {
 
   .input-group {
     flex-direction: column;
+  }
+
+  .section-heading,
+  .history-entry {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .history-actions {
+    justify-content: space-between;
   }
 }
