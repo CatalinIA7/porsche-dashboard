@@ -8,27 +8,12 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<<<<<<< HEAD
-  <main class="dashboard">
-    <header class="hero">
-      <div class="hero-top">
-        <p class="eyebrow">Personal Finance Dashboard</p>
-        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false">
-          <span class="theme-toggle__icon" aria-hidden="true">☀️</span>
-          <span class="theme-toggle__label">Light mode</span>
-        </button>
-      </div>
-      <h1>Road to Porsche</h1>
-      <p>Build skills. Increase income. Buy responsibly.</p>
-    </header>
-=======
   <div class="app-shell">
     <aside class="sidebar">
       <a class="brand" href="#overview" aria-label="GoalPilot home">
         <span class="brand-mark">G</span>
         <span><strong>GoalPilot</strong><small>Version 4</small></span>
       </a>
->>>>>>> origin/main
 
       <nav class="nav-list" aria-label="Primary navigation">
         <a class="nav-link active" href="#overview"><span>◫</span> Overview</a>
@@ -44,107 +29,6 @@
         <small id="sidebar-progress-copy">0% funded</small>
       </div>
 
-<<<<<<< HEAD
-      <div
-        class="progress-track"
-        role="progressbar"
-        aria-label="Savings progress"
-        aria-valuemin="0"
-        aria-valuemax="100"
-        aria-valuenow="0"
-        id="progress-track"
-      >
-        <div class="progress-bar" id="progress-bar"></div>
-      </div>
-    </section>
-
-    <section class="panel">
-      <h2>Update Your Savings</h2>
-      <label for="savings-input">Current Porsche fund</label>
-
-      <div class="input-group">
-        <input
-          id="savings-input"
-          type="number"
-          min="0"
-          step="1"
-          placeholder="Enter amount"
-        >
-        <button id="update-button" type="button">Update</button>
-      </div>
-
-      <p id="message" class="message" aria-live="polite"></p>
-    </section>
-
-    <section class="panel history-panel">
-      <div class="section-heading">
-        <div>
-          <h2>Savings History</h2>
-          <p class="section-description">Every savings update is stored in this browser.</p>
-        </div>
-        <div class="history-actions-group">
-          <button id="export-history-button" class="secondary-button" type="button">
-            Export CSV
-          </button>
-          <button id="clear-history-button" class="secondary-button" type="button">
-            Delete all entries
-          </button>
-        </div>
-      </div>
-
-      <div class="chart-wrapper">
-        <svg
-          id="history-chart"
-          class="history-chart"
-          viewBox="0 0 720 300"
-          role="img"
-          aria-labelledby="chart-title chart-description"
-        >
-          <title id="chart-title">Porsche savings history</title>
-          <desc id="chart-description">
-            A line chart showing saved Porsche fund amounts over time.
-          </desc>
-        </svg>
-      </div>
-
-      <p id="history-message" class="message" aria-live="polite"></p>
-      <ul id="history-list" class="history-list" aria-label="Savings history entries"></ul>
-    </section>
-
-    <section class="panel">
-      <h2>Savings Forecast</h2>
-      <label for="monthly-contribution">Planned monthly contribution</label>
-
-      <div class="input-group">
-        <input
-          id="monthly-contribution"
-          type="number"
-          min="1"
-          step="1"
-          placeholder="For example: 500"
-        >
-        <button id="calculate-button" type="button">Calculate</button>
-      </div>
-
-      <div class="summary-grid">
-        <p>
-          Time remaining
-          <strong id="months-remaining">—</strong>
-        </p>
-
-        <p>
-          Estimated target date
-          <strong id="target-date">—</strong>
-        </p>
-      </div>
-
-      <p id="forecast-message" class="message" aria-live="polite"></p>
-    </section>
-
-    <section class="panel">
-      <h2>Update Monthly Income</h2>
-
-=======
       <button class="theme-toggle" id="theme-toggle" type="button">
         <span id="theme-icon">☾</span>
         <span id="theme-label">Dark mode</span>
@@ -280,7 +164,6 @@
         <button class="icon-button close-dialog" type="button" aria-label="Close">×</button>
       </div>
       <input id="goal-id-input" type="hidden">
->>>>>>> origin/main
       <div class="form-grid">
         <label class="wide">Goal name<input id="goal-name-input" type="text" maxlength="40" placeholder="Porsche 911" required></label>
         <label>Target amount<span class="input-shell"><span>€</span><input id="goal-target-input" type="number" min="1" step="100" required></span></label>
